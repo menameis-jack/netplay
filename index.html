@@ -755,7 +755,7 @@ async function proActivate(){
 function buyLink(plan,price){var id=devId(),sub="NetPlay Queue Pro - "+plan,body="Hello, I would like to buy NetPlay Queue Pro ("+plan+", "+price+").\n\nMy Device ID: "+id+"\n\nSecond device ID (open Menu on the other device and copy it): \n\nPlease send me your payment details. Thank you!";return'mailto:'+PRO_MAIL+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body)}
 var PROX=null;
 function dayDiff(a,b){return Math.round((new Date(b+"T00:00").getTime()-new Date(a+"T00:00").getTime())/864e5)}
-var APPV=185,UPDV=0,UPDT=0,UPDH=false,UPDB=false,UPDW=false,UPDL=0;
+var APPV=186,UPDV=0,UPDT=0,UPDH=false,UPDB=false,UPDW=false,UPDL=0;
 async function updFetch(){ UPDT=Date.now();if(!/^https?:$/.test(location.protocol)||typeof fetch!=="function")return;
   try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){try{r.update()}catch(e){}})}).catch(function(){});
     var r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;var j=await r.json(),v=+(j&&j.v);if(!isFinite(v)||v<=APPV)return;if(v===UPDV){if(UPDH&&Date.now()-UPDL>6e5){UPDH=false;render()}return}UPDV=v;UPDH=false;render()}catch(e){}}
@@ -1423,7 +1423,7 @@ function courtS(c,ci){
       +'<button class="win" data-act="win" data-c="'+ci+'" data-v="'+i+'">🏆 Won</button></div>'}).join("")+'</div>'
     +(ex?'<p class="streak" id="mg'+ci+'" style="margin:10px 0 0">'+marg(c.run.sc)+'</p><div class="lvrow"><span class="hint" style="margin:0">Leaving after this game:</span>'+c.run.t[0].concat(c.run.t[1]).map(function(id){var q=P(id);return q?'<button class="ghost" data-act="lv" data-v="'+id+'" aria-pressed="'+(!!q.lv)+'">'+esc(q.n)+'</button>':""}).join("")+'</div>':'')
     +(c.msg?'<p class="warn">'+esc(c.msg)+'</p>':'')
-    +'<div class="lrow"><button class="lnk" data-act="cx" data-c="'+ci+'">'+(ex?(CX[ci]?"Fewer options":"Scores and leaving"):"Scores and leaving")+'</button></div></section>';
+    +'<div class="lrow"><button class="lnk" data-act="chg" data-c="'+ci+'">Change players</button><button class="lnk" data-act="cx" data-c="'+ci+'">'+(ex?(CX[ci]?"Fewer options":"Scores and leaving"):"Scores and leaving")+'</button></div></section>';
     return h}
   var man=!!MAN[ci]||c.sel.some(Boolean);
   h='<section class="court cs"><div class="chead"><b>'+sic()+'Court '+lab(ci)+'</b>'+catSel(c,ci)+'</div>';
@@ -1691,6 +1691,7 @@ document.addEventListener("click",function(e){
   else if(act==="fillgo"&&c){if(!S.gd||!S.ts||!S.te){c.msg="Set the game date and times first. Tap the yellow bar above."}else if(S.ended){c.msg="The game has ended. Reopen it from More to continue."}else{snap();fill(c);if(c.sel.every(Boolean)&&!comp(c)){go(c);if(c.run)liveAutoOn()}}}
   else if(act==="man"){var mk=t.dataset.c;MAN[mk]=!MAN[mk]}
   else if(act==="manx"&&c){snap();c.sel=["","","",""];c.msg="";MAN[t.dataset.c]=false}
+  else if(act==="chg"&&c&&c.run){snap();var r0=c.run,ids0=r0.t[0].concat(r0.t[1]),rest0=S.q.filter(function(id){return ids0.indexOf(id)<0});if(r0.s){c.keep=r0.t[0].slice();c.s=r0.s;S.q=r0.t[1].concat(rest0)}else S.q=ids0.concat(rest0);c.sel=ids0.slice();c.run=null;c.msg="Change any player, then tap Start game. The clock starts again.";MAN[t.dataset.c]=true;CX[t.dataset.c]=false}
   else if(act==="cx"){var xk=t.dataset.c;CX[xk]=!CX[xk]}
   else if(act==="prow"){OPENP=OPENP===v?null:v}
   else if(act==="addo"){ADDO=!(ADDO||!S.pl.length);render();if(ADDO){var an=document.getElementById("nm");if(an)try{an.focus()}catch(er){}}return}
