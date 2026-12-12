@@ -289,6 +289,7 @@ ul.plist>li:first-child{border-top:0}
 .prb{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;color:var(--ink);padding:8px 12px;margin:0;min-height:54px;text-align:left;font-size:16px;border-radius:0;box-shadow:none}
 .prb .pos{color:var(--mute);font-size:13px;min-width:18px}
 .prb .pnm{font-weight:800;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prb .ppay{display:block;font-weight:600;font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis}
 .prb .gp{color:var(--mute);font-size:13px;white-space:nowrap}
 .prb .tag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--line);color:var(--ink);white-space:nowrap}
 .prb .lv{flex:none}
@@ -769,7 +770,7 @@ async function proActivate(){
 function buyLink(plan,price){var id=devId(),sub="NetPlay Queue Pro - "+plan,body="Hello, I would like to buy NetPlay Queue Pro ("+plan+", "+price+").\n\nMy Device ID: "+id+"\n\nSecond device ID (open Menu on the other device and copy it): \n\nPlease send me your payment details. Thank you!";return'mailto:'+PRO_MAIL+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body)}
 var PROX=null;
 function dayDiff(a,b){return Math.round((new Date(b+"T00:00").getTime()-new Date(a+"T00:00").getTime())/864e5)}
-var APPV=190,UPDV=0,UPDT=0,UPDH=false,UPDB=false,UPDW=false,UPDL=0;
+var APPV=191,UPDV=0,UPDT=0,UPDH=false,UPDB=false,UPDW=false,UPDL=0;
 async function updFetch(){ UPDT=Date.now();if(!/^https?:$/.test(location.protocol)||typeof fetch!=="function")return;
   try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){try{r.update()}catch(e){}})}).catch(function(){});
     var r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;var j=await r.json(),v=+(j&&j.v);if(!isFinite(v)||v<=APPV)return;if(v===UPDV){if(UPDH&&Date.now()-UPDL>6e5){UPDH=false;render()}return}UPDV=v;UPDH=false;render()}catch(e){}}
@@ -1496,8 +1497,8 @@ function nxS(n,ni,L,idle){
 function prowS(p,n,gone){
   var st=pst(p),ed=canEdit(),op=OPENP===p.id,chip=!PRO?'':ed&&st!=="paid"?payDrop(p,st):'<span class="chip st-'+st+'">'+SLBL[st]+'</span>';
   var tags=(p.nx?'<span class="tag">Next up</span>':'')+(p.left?'<span class="tag">Left early</span>':p.rest?'<span class="tag">Resting</span>':'');
-  var h='<li class="'+(p.rest?"rest":"")+(op?" open":"")+'"><button class="prb" data-act="prow" data-v="'+p.id+'" aria-expanded="'+op+'">'+(n?'<span class="pos">'+n+'</span>':'')+av(p)+'<span class="pnm">'+esc(p.n)+tnLk(p)+'</span>'+tags+'<span class="lv">'+SH[p.l]+'</span><span class="gp">'+(p.p||0)+' GP · '+p.w+'W</span></button>';
-  if(op){h+='<div class="pact">'+chip+'<span class="hint" style="margin:0">pays '+money(owe(p))+'</span><span class="pbtn">';
+  var h='<li class="'+(p.rest?"rest":"")+(op?" open":"")+'"><button class="prb" data-act="prow" data-v="'+p.id+'" aria-expanded="'+op+'">'+(n?'<span class="pos">'+n+'</span>':'')+av(p)+'<span class="pnm">'+esc(p.n)+tnLk(p)+'<small class="ppay">pays '+money(owe(p))+'</small></span>'+tags+'<span class="lv">'+SH[p.l]+'</span><span class="gp">'+(p.p||0)+' GP · '+p.w+'W</span></button>';
+  if(op){h+='<div class="pact">'+chip+'<span class="pbtn">';
     if(gone)h+='<button class="sm" data-act="left" data-v="'+p.id+'">Back</button>';
     else h+=(PRO?'<button class="sm" data-act="nx" data-v="'+p.id+'" aria-pressed="'+(!!p.nx)+'">'+(p.nx?"Next up":"Play next")+'</button>':'')+tnLockBtn(p)+'<button class="sm" data-act="rest" data-v="'+p.id+'">'+(p.rest?"Back":"Rest")+'</button><button class="sm" data-act="left" data-v="'+p.id+'">Left early</button><button class="x" aria-label="Remove player" data-act="del" data-v="'+p.id+'"'+(ARM.k==="del"+p.id?' style="font-size:14px;font-weight:800"':'')+'>'+(ARM.k==="del"+p.id?"Remove?":"×")+'</button>';
     h+='</span></div>'}
@@ -1610,7 +1611,7 @@ function render(){tnCatch();
   var hTV=hHead+(SU?'<div class="pane pane-players">'+hWait+'</div>':hSetup+hCosts+hPay+hWait);
   var rk0=S.pl.slice().sort(function(a,b){return b.w-a.w||a.x-b.x||b.p-a.p||a.n.localeCompare(b.n)}),lbg=S.lb==="M"||S.lb==="F"?S.lb:"all",
     lbl=(S.lbl==="1"||S.lbl==="2")&&lbg!=="all"?S.lbl:"all",rk=lbg==="all"?rk0:rk0.filter(function(p){return p.g===lbg&&(lbl==="all"||String(p.l)===lbl)}),lbn=(lbg==="M"?"Men":lbg==="F"?"Women":"")+(lbl==="1"?" - Intermediate":lbl==="2"?" - Advance":"");
-  if(rk0.some(function(p){return p.p}))h+='<h2>'+ic("trophy")+'Leaderboard</h2><div class="seg full" role="group" aria-label="Leaderboard group">'+[["all","Overall"],["M","Leading in Men"],["F","Leading in Women"]].map(function(x){return'<button data-act="lbg" data-v="'+x[0]+'" aria-pressed="'+(lbg===x[0])+'">'+x[1]+'</button>'}).join("")+'</div>'
+  if(rk0.length)h+='<h2>'+ic("trophy")+'Leaderboard</h2><div class="seg full" role="group" aria-label="Leaderboard group">'+[["all","Overall"],["M","Leading in Men"],["F","Leading in Women"]].map(function(x){return'<button data-act="lbg" data-v="'+x[0]+'" aria-pressed="'+(lbg===x[0])+'">'+x[1]+'</button>'}).join("")+'</div>'
     +(lbg==="all"?'':'<div class="seg full" role="group" aria-label="Level" style="margin-top:8px">'+[["all","All levels"],["1","Intermediate"],["2","Advance"]].map(function(x){return'<button data-act="lbl" data-v="'+x[0]+'" aria-pressed="'+(lbl===x[0])+'">'+x[1]+'</button>'}).join("")+'</div>')
     +(rk.length?'<ol class="board">'+rk.map(function(p,i){var l=i===0&&p.w>0;
     return'<li class="'+(l?"lead":"")+'"><span class="nm">'+(l?'<div style="font-weight:800;font-size:13px">Leading'+(lbn?" in "+lbn:"")+'</div>':"")+pn(p)+'<div class="em">'+emo(p)+'</div><small>pays '+money(owe(p))+'</small></span><span class="wl"><b>'+p.w+'</b> W &nbsp;<b>'+p.x+'</b> L</span></li>'}).join("")+'</ol>':'<p class="hint">No players in this group yet.</p>');
