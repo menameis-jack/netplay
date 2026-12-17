@@ -100,7 +100,7 @@ function draw(){
     h+='<div class="card"><div class="ch"><b>'+esc(t.court)+' '+esc(x.n)+'</b><span>'+esc(t[x.cat]||x.cat||"")+(mins!=null?' · '+mins+' '+esc(t.min):'')+'</span></div><div class="vs"><div class="t">'+arr(x.a).map(function(p){return'<div>'+esc(p)+'</div>'}).join("")+'</div><div class="x">VS</div><div class="t">'+arr(x.b).map(function(p){return'<div>'+esc(p)+'</div>'}).join("")+'</div></div></div>'});
   h+='<h2>'+esc(t.next)+'</h2>';
   var vsg=function(g){g=arr(g);if(g.length===4)return'<div class="vs"><div class="t"><div>'+esc(g[0])+'</div><div>'+esc(g[1])+'</div></div><div class="x">VS</div><div class="t"><div>'+esc(g[2])+'</div><div>'+esc(g[3])+'</div></div></div>';return'<div class="nx">'+g.map(function(p){return'<span class="chip">'+esc(p)+'</span>'}).join("")+'</div>'};
-  var nc=arr(D.nc);
+  var nc=arr(D.nc).filter(function(g){var k=arr(g&&g.p).filter(Boolean).length;return D.tn?k===2:k===4});
   nc.forEach(function(g){var gp=arr(g.p);h+='<div class="card go"><div class="ch"><b>'+esc(t.go)+' '+esc(g.n)+'</b></div>'+(D.tn&&gp.length===2?'<div class="vs"><div class="t"><div>'+esc(gp[0])+'</div></div><div class="x">VS</div><div class="t"><div>'+esc(gp[1])+'</div></div></div>':vsg(gp))+'</div>'});
   var tm=arr(D.tm);
   tm.forEach(function(m,i){h+='<div class="card"><div class="vs"><div class="t"><div>'+esc(m.a)+'</div></div><div class="x">VS</div><div class="t"><div>'+esc(m.b)+'</div></div></div></div>'});
