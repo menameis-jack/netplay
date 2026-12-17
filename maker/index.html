@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NetPlay Code Maker</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#7a64d8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Code Maker">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{--bg:#f7f4fd;--surface:#fff;--ink:#2e2a4f;--mute:#6b6791;--line:#ddd6f3;--acc:#7a64d8;--ok:#1f7a5a;--bad:#c0392b}
+@media (prefers-color-scheme:dark){:root{--bg:#171428;--surface:#211d38;--ink:#efeaff;--mute:#a49fc9;--line:#37315a;--acc:#9a86f0;--ok:#6fd3ad;--bad:#ff8a7a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;padding:16px}
+main{max-width:640px;margin:0 auto}h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:22px 0 0}
+.warn{background:#ffe9ec;color:#8a1f33;border-radius:12px;padding:10px 12px;font-size:14px;margin:10px 0 16px}
+@media (prefers-color-scheme:dark){.warn{background:#4a2030;color:#ffd5dc}}
+label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
+input,select,textarea{width:100%;font:inherit;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+textarea{font:12px/1.35 ui-monospace,Menlo,Consolas,monospace;min-height:96px}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:11px 16px;background:var(--acc);color:#fff;margin-top:12px;cursor:pointer}
+button.g{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:130px}
+ul{list-style:none;padding:0;margin:8px 0}
+li{border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin:6px 0;font-size:14px;background:var(--surface)}
+li small{color:var(--mute);display:block}
+li .st{font-weight:700}li .ok{color:var(--ok)}li .bad{color:var(--bad)}
+li button{margin:8px 6px 0 0;padding:6px 10px;font-size:13px}
+#msg{min-height:20px;font-size:14px;color:var(--mute)}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.sum div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center;font-size:12px;color:var(--mute)}
+.sum b{display:block;font-size:20px;color:var(--ink)}
+#lock{max-width:480px;margin:6vh auto 0;text-align:center}#lock img{width:84px;height:84px;border-radius:20px}
+#lock p{color:var(--mute);font-size:15px}#lock .box{text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:4px 14px 14px;margin-top:14px}
+#lmsg{min-height:20px;color:var(--bad);font-size:14px;margin:8px 0 0}#app[hidden]{display:none}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}.top button{margin:0;padding:8px 12px;font-size:14px}
+</style></head><body><main>
+<section id="lock">
+<img src="icon-192.png" alt="">
+<h1>NetPlay Code Maker</h1>
+<div id="setup" hidden><p>Set up this phone once. Paste your phone setup code, then choose a password you will remember.</p><div class="box"><label for="skey">Phone setup code</label><textarea id="skey" placeholder="NPKEY1...." autocomplete="off" spellcheck="false" style="min-height:70px"></textarea><label for="sp1">New password (at least 8 characters)</label><input id="sp1" type="password" autocomplete="new-password"><label for="sp2">Type the password again</label><input id="sp2" type="password" autocomplete="new-password"><button id="sgo" style="width:100%">Save and unlock</button></div><p style="font-size:13px">The setup code stays on this phone only, locked with your password. Get the code from your private Code Maker: Copy phone setup code.</p></div>
+<div id="unlock" hidden><p>Enter your password to make Pro codes.</p><div class="box"><label for="up">Password</label><input id="up" type="password" autocomplete="current-password"><button id="ugo" style="width:100%">Unlock</button></div><p style="font-size:13px">Forgot your password? <button class="g" id="ureset" style="margin:6px 0 0;padding:6px 10px;font-size:13px">Remove the key from this phone</button><br>Your list of codes stays. Then set up again with your setup code.</p></div>
+<p id="lmsg" role="alert"></p>
+</section>
+<div id="app" hidden>
+<div class="top"><h1>NetPlay Pro Code Maker</h1><button class="g" id="lockb">Lock</button></div>
+<div class="warn"><b>For the owner only.</b> Your signing key is saved on this phone, locked with your password. Lock the app when you hand your phone to someone, and keep backups of your list of codes (use <b>Backup</b> below).</div>
+
+<div class="sum"><div><b id="s1">0</b>codes made</div><div><b id="s2">0</b>active now</div><div><b id="s3">0</b>AED recorded</div></div>
+
+<h2>1. Buyer details</h2>
+<label for="n">Buyer name (shown inside the app)</label><input id="n" placeholder="e.g. Ricky - Dubai Smashers" autocomplete="off">
+<label for="em">Buyer email (recommended: saved inside the code, so the license check-in shows who is using it)</label><input id="em" type="email" placeholder="name@example.com" autocomplete="off" autocapitalize="off">
+<label for="ph">Buyer mobile number (optional, for example WhatsApp)</label><input id="ph" type="tel" inputmode="tel" placeholder="+971 50 123 4567" autocomplete="off">
+<label for="d1">Buyer's Device ID (required; in the app: More, then Pro &amp; features)</label><input id="d1" placeholder="e.g. K7M2-Q9XA" autocomplete="off" autocapitalize="characters">
+<label for="d2">Second Device ID (optional, if you allow 2 devices)</label><input id="d2" placeholder="Leave empty for 1 device" autocomplete="off" autocapitalize="characters">
+
+<h2>2. Plan</h2>
+<div class="row"><div><label for="len">License length</label>
+<select id="len"><option value="12">1 year, 2 devices (50 AED)</option><option value="life">Lifetime, 2 devices (80 AED)</option><option value="6">6 months</option><option value="1">1 month</option><option value="date">Choose an end date</option></select></div>
+<div><label for="amt">Amount received (AED)</label><input id="amt" type="number" inputmode="decimal" min="0" step="1" value="50"></div></div>
+<div id="dw" style="display:none"><label for="d">Valid until</label><input id="d" type="date"></div>
+<label for="note">Note (optional, e.g. paid by bank transfer)</label><input id="note" autocomplete="off">
+<button id="go">Create code</button>
+<p id="msg"></p>
+
+<h2>3. Send to the buyer</h2>
+<label for="out">Pro code</label><textarea id="out" placeholder="The code appears here"></textarea>
+<div class="row"><button class="g" id="cp">Copy code</button><button class="g" id="ck">Test code</button></div>
+<div class="row"><button class="g" id="ce">Copy email message</button><button class="g" id="oe">Open email</button></div>
+
+<h2>4. Cancel a code (cheating or refund)</h2>
+<p><small>Press Revoke on a code in the list below (or use the box in step 3). Then press Copy revoked.json and upload that text as the file <b>revoked.json</b> next to index.html on GitHub. The old phone loses Pro the next time it opens the app with internet.</small></p>
+<div class="row"><button class="g" id="rv0">Revoke code in step 3 box</button><button class="g" id="rvc">Copy revoked.json</button></div>
+<textarea id="rvt" readonly placeholder="revoked.json text appears here" style="min-height:70px"></textarea>
+
+<h2>Codes made on this device</h2>
+<input id="q" type="search" placeholder="Search by name, email, mobile or Device ID" autocomplete="off" style="margin-top:8px">
+<div class="row"><button class="g" id="cl">Copy list (readable)</button><button class="g" id="bk">Backup (copy)</button><button class="g" id="rs">Restore from backup</button></div>
+<div id="rw" style="display:none"><label for="rt">Paste your backup here, then press Restore again</label><textarea id="rt"></textarea></div>
+<ul id="log"></ul>
+</div>
+
+<script>
+var PRIV=null;
+var PUB={kty:"EC",crv:"P-256",x:"qF0pY-JGSvmp0yJ80quA4KAnCxejelwjw8eSQUG9NLo",y:"0HZSW3DoPFnJHGRQIR-7NR9huUeAzKkyuemIgerGOlo"};
+function b64(a){var s="",i;a=new Uint8Array(a);for(i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+function unb(x){x=x.replace(/-/g,"+").replace(/_/g,"/");while(x.length%4)x+="=";var b=atob(x),a=new Uint8Array(b.length),i;for(i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
+function $(i){return document.getElementById(i)}
+function msg(t){$("msg").textContent=t}
+function pad(n){return(n<10?"0":"")+n}
+function ymd(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function load(){try{return JSON.parse(localStorage.getItem("np-codes")||"[]")}catch(e){return[]}}
+function store(a){try{localStorage.setItem("np-codes",JSON.stringify(a))}catch(e){}}
+function nid(z){return z.replace(/[^A-Za-z0-9]/g,"").toUpperCase()}
+async function fp(code){code=(code||"").replace(/\s+/g,"");var h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(code));return Array.prototype.map.call(new Uint8Array(h).slice(0,8),function(b){return("0"+b.toString(16)).slice(-2)}).join("")}
+function RV(){try{var a=JSON.parse(localStorage.getItem("np-rev")||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}}
+function RVs(a){try{localStorage.setItem("np-rev",JSON.stringify(a))}catch(e){}}
+async function rvText(){var l=RV(),f=[];for(var i=0;i<l.length;i++){var h=await fp(l[i].code);if(f.indexOf(h)<0)f.push(h)}
+ return JSON.stringify({v:1,updated:new Date().toISOString().slice(0,10),revoked:f},null,1)}
+async function rvShow(){$("rvt").value=await rvText()}
+function plan(c){return c.x?"until "+c.x:"lifetime"}
+function days(c){return c.x?Math.ceil((new Date(c.x+"T23:59:59")-new Date())/864e5):null}
+function isRv(c){return RV().some(function(r){return r.code===c.code})}
+function stat(c){if(isRv(c))return{t:"CANCELLED (revoked)",k:"bad"};var d=days(c);if(d===null)return{t:"Lifetime",k:"ok"};if(d<0)return{t:"Expired "+(-d)+" day"+(d===-1?"":"s")+" ago",k:"bad"};if(d<=30)return{t:"Expires in "+d+" day"+(d===1?"":"s"),k:"bad"};return{t:"Active, "+d+" days left",k:"ok"}}
+async function copy(txt,okmsg){try{await navigator.clipboard.writeText(txt);msg(okmsg)}catch(e){var t=document.createElement("textarea");t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand("copy");msg(okmsg)}catch(er){msg("Could not copy. Select the text and copy it by hand.")}t.remove()}}
+function mailBody(code,name,x,ids){
+ return "Hello "+name+",\n\nThank you for buying NetPlay Queue Pro ("+(x?"valid until "+x:"lifetime license")+", up to 2 devices).\n\nYour Pro code:\n\n"+code+"\n\nHow to activate:\n1. Open NetPlay Queue on your phone.\n2. Tap More at the bottom, then open Pro & features. (On the older Full screen style: open Menu and scroll to NetPlay Pro.)\n3. Paste the code in the box and tap Unlock Pro.\n\nThis code works only on the device with Device ID "+ids.join(", ")+". If you change phone or clear your browser data, send me your new Device ID and I will help you.\n\nThank you!\nNetPlay Queue"}
+function summary(){var a=load(),act=0,sum=0;a.forEach(function(c){var d=days(c);if(d===null||d>=0)act++;sum+=+c.amt||0});$("s1").textContent=a.length;$("s2").textContent=act;$("s3").textContent=sum}
+function draw(){
+ var all=load(),q=($("q").value||"").toUpperCase().replace(/[^A-Z0-9@. ]/g,"").trim(),u=$("log");u.innerHTML="";summary();
+ var a=all.filter(function(c){if(!q)return true;var h=((c.n||"")+" "+(c.em||"")+" "+(c.ph||"")+" "+(c.d||[]).join(" ")).toUpperCase().replace(/[^A-Z0-9@. ]/g,"");return h.indexOf(q)>=0});
+ if(!a.length){u.innerHTML="<li><small>"+(all.length?"No match.":"Nothing yet.")+"</small></li>";return}
+ a.slice().reverse().forEach(function(c){
+  var li=document.createElement("li"),s=stat(c);
+  li.appendChild(document.createTextNode(c.n+" - "+plan(c)+(c.amt?" - "+c.amt+" AED":"")));
+  var sm=document.createElement("small");sm.innerHTML='<span class="st '+s.k+'"></span>';sm.firstChild.textContent=s.t;li.appendChild(sm);
+  var s2=document.createElement("small");s2.textContent="ID "+(c.d||[]).join(", ")+" - made "+c.t+(c.ph?" - "+c.ph:"")+(c.em?" - "+c.em:"")+(c.note?" - "+c.note:"");li.appendChild(s2);
+  function btn(t,f){var b=document.createElement("button");b.className="g";b.textContent=t;b.onclick=f;li.appendChild(b)}
+  btn("Show code",function(){$("out").value=c.code;msg("Code loaded in step 3.");$("out").scrollIntoView({block:"center"})});
+  btn("Renew",function(){$("n").value=c.n;$("em").value=c.em||"";$("ph").value=c.ph||"";$("d1").value=(c.d||[])[0]||"";$("d2").value=(c.d||[])[1]||"";dupOk="";$("go").textContent="Create code";msg("Details loaded. Choose the plan and press Create code.");window.scrollTo(0,0)});
+  btn(isRv(c)?"Undo revoke":"Revoke",async function(){var l=RV(),on=isRv(c);
+   if(!on){if(this.dataset.arm!=="1"){this.dataset.arm="1";this.textContent="Press again to cancel this code";msg("Revoking cancels Pro on this buyer's phones after you upload revoked.json. Press the button again to confirm.");return}
+    l.push({code:c.code,n:c.n,t:ymd(new Date())});RVs(l);msg("Revoked. Now press Copy revoked.json and upload it to GitHub.")}
+   else{RVs(l.filter(function(r){return r.code!==c.code}));msg("Revoke removed. Upload the new revoked.json so the buyer gets Pro back.")}
+   draw();rvShow()});
+  u.appendChild(li)})}
+async function sign(payload){
+ var k=await crypto.subtle.importKey("jwk",PRIV,{name:"ECDSA",namedCurve:"P-256"},false,["sign"]);
+ var body=b64(new TextEncoder().encode(JSON.stringify(payload)));
+ var sig=await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},k,new TextEncoder().encode("NP1."+body));
+ return "NP1."+body+"."+b64(sig)}
+async function check(code){
+ var p=code.replace(/\s+/g,"").split(".");if(p.length!==3||p[0]!=="NP1")return"Not a valid code.";
+ var k=await crypto.subtle.importKey("jwk",PUB,{name:"ECDSA",namedCurve:"P-256"},false,["verify"]);
+ var ok=await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},k,unb(p[2]),new TextEncoder().encode("NP1."+p[1]));
+ if(!ok)return"Signature does not match.";var d=JSON.parse(new TextDecoder().decode(unb(p[1])));
+ return"Valid. Name: "+d.n+(d.e?", email: "+d.e:"")+(d.x?", until "+d.x:", lifetime")+", devices: "+(d.d||[]).join(", ")+". Works with NetPlay Queue v197 and later."}
+var dupOk="",last=null;
+$("len").onchange=function(){var v=this.value;$("dw").style.display=v==="date"?"block":"none";if(v==="12")$("amt").value=50;else if(v==="life")$("amt").value=80;else $("amt").value=""};
+$("d1").oninput=$("d2").oninput=function(){dupOk="";$("go").textContent="Create code"};
+$("q").oninput=draw;
+$("go").onclick=async function(){
+ if(!PRIV){showLock();return}
+ if(!(window.crypto&&crypto.subtle)){msg("This page needs a secure browser connection. Open it from its https link in Chrome or Safari.");return}
+ var n=$("n").value.trim();if(!n){msg("Type the buyer name first.");$("n").focus();return}
+ var ids=[nid($("d1").value),nid($("d2").value)].filter(Boolean);
+ if(!ids.length||ids.some(function(z){return z.length!==8})){msg("Enter the buyer's Device ID (8 letters/numbers, like K7M2-Q9XA).");$("d1").focus();return}
+ ids=ids.filter(function(z,i,a){return a.indexOf(z)===i});
+ var dups=load().filter(function(c){return(c.d||[]).some(function(z){return ids.indexOf(z)>=0})});
+ if(dups.length&&dupOk!==ids.join()){var l=dups[dups.length-1];dupOk=ids.join();$("go").textContent="Create anyway";msg("Warning: a code was already made for this Device ID on "+l.t.slice(0,10)+" for "+l.n+" ("+plan(l)+"). Press Create anyway if this is a renewal or a new code.");return}
+ dupOk="";$("go").textContent="Create code";
+ var v=$("len").value,x="";
+ if(v==="date"){x=$("d").value;if(!x){msg("Choose an end date.");return}}
+ else if(v!=="life"){var d=new Date();d.setMonth(d.getMonth()+(+v));x=ymd(d)}
+ var pl={n:n,x:x,d:ids,i:Date.now().toString(36)},em0=$("em").value.trim();if(em0)pl.e=em0.slice(0,80);
+ var code=await sign(pl);
+ $("out").value=code;var now=new Date(),a=load();
+ last={n:n,em:$("em").value.trim(),ph:$("ph").value.trim(),x:x,d:ids,amt:+$("amt").value||0,note:$("note").value.trim(),t:ymd(now)+" "+pad(now.getHours())+":"+pad(now.getMinutes()),code:code};
+ a.push(last);store(a);draw();["n","em","ph","d1","d2","note"].forEach(function(i){$(i).value=""});msg("Code created and saved to your list. Next: Copy email message, or Open email.")};
+$("cp").onclick=function(){var c=$("out").value;if(!c){msg("Create a code first.");return}copy(c,"Code copied.")};
+$("ck").onclick=async function(){var c=$("out").value;if(!c){msg("Create or paste a code first.");return}msg(await check(c))};
+function cur(){var c=$("out").value.trim();if(!c){msg("Create a code first, or press Show code on a list item.");return null}
+ var e=load().filter(function(z){return z.code===c})[0]||last;if(!e){var p=c.split(".");try{var d=JSON.parse(new TextDecoder().decode(unb(p[1])));e={n:d.n,x:d.x,d:d.d||[],code:c}}catch(er){msg("Not a valid code.");return null}}return e}
+$("ce").onclick=function(){var e=cur();if(!e)return;copy("Subject: Your NetPlay Queue Pro code\n\n"+mailBody(e.code,e.n,e.x,e.d),"Email message copied. Paste it into your email.")};
+$("oe").onclick=function(){var e=cur();if(!e)return;location.href="mailto:"+encodeURIComponent(e.em||"")+"?subject="+encodeURIComponent("Your NetPlay Queue Pro code")+"&body="+encodeURIComponent(mailBody(e.code,e.n,e.x,e.d))};
+$("cl").onclick=function(){var a=load();if(!a.length){msg("Nothing to copy yet.");return}copy(a.map(function(c){return[c.t,c.n,c.ph||"",c.em||"",(c.d||[]).join("+"),plan(c),(c.amt||0)+" AED",c.note||""].join(" | ")}).join("\n"),"List copied. Paste it into a note or email.")};
+$("bk").onclick=function(){var a=load();if(!a.length){msg("Nothing to back up yet.");return}copy(JSON.stringify({codes:a,rev:RV()}),"Backup copied. Save it in a note or email to yourself. Use Restore to bring it back.")};
+$("rs").onclick=function(){var w=$("rw");if(w.style.display==="none"){w.style.display="block";$("rt").focus();msg("Paste your backup in the box, then press Restore again.");return}
+ var t=$("rt").value.trim();if(!t){msg("Paste your backup first.");return}
+ try{var b=JSON.parse(t),br=[];if(b&&!Array.isArray(b)&&Array.isArray(b.codes)){br=Array.isArray(b.rev)?b.rev:[];b=b.codes}if(!Array.isArray(b))throw 0;var rl=RV();br.forEach(function(r){if(r&&r.code&&!rl.some(function(z){return z.code===r.code}))rl.push(r)});RVs(rl);var a=load(),seen={};a.forEach(function(c){seen[c.code]=1});var add=0;b.forEach(function(c){if(c&&c.code&&c.n&&!seen[c.code]){a.push(c);seen[c.code]=1;add++}});a.sort(function(x,y){return(x.t||"")<(y.t||"")?-1:1});store(a);draw();$("rt").value="";w.style.display="none";msg("Restored. "+add+" code"+(add===1?"":"s")+" added.")}catch(e){msg("That does not look like a backup. Paste the full text from the Backup button.")}};
+$("rv0").onclick=async function(){var c=$("out").value.replace(/\s+/g,"");if(!c){msg("Put the code in the step 3 box first (Show code on a list item, or paste it).");return}
+ var p=c.split(".");if(p.length!==3||p[0]!=="NP1"){msg("Not a valid code.");return}
+ var l=RV();if(l.some(function(r){return r.code===c})){msg("This code is already revoked.");return}
+ var nm="";try{nm=JSON.parse(new TextDecoder().decode(unb(p[1]))).n||""}catch(e){}
+ if(this.dataset.arm!=="1"){this.dataset.arm="1";this.textContent="Press again to confirm";msg("This will cancel the code"+(nm?" of "+nm:"")+". Press the button again to confirm.");return}
+ this.dataset.arm="";this.textContent="Revoke code in step 3 box";l.push({code:c,n:nm,t:ymd(new Date())});RVs(l);draw();await rvShow();msg("Revoked. Now press Copy revoked.json and upload it to GitHub.")};
+$("rvc").onclick=async function(){await rvShow();copy($("rvt").value,"revoked.json copied. On GitHub: open revoked.json, edit, paste, commit.")};
+
+/* ---- password lock: the key is kept on this phone only, encrypted with the owner's password ---- */
+var LK="np-mk";
+function lmsg(t){$("lmsg").textContent=t||""}
+async function kdf(pw,salt){var b=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
+ return crypto.subtle.deriveKey({name:"PBKDF2",salt:salt,iterations:310000,hash:"SHA-256"},b,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+function parseSetup(t){t=(t||"").replace(/\s+/g,"");if(t.indexOf("NPKEY1.")!==0)return null;try{var j=JSON.parse(new TextDecoder().decode(unb(t.slice(7))));
+ if(j&&j.kty==="EC"&&j.crv==="P-256"&&j.d&&j.x===PUB.x&&j.y===PUB.y)return j}catch(e){}return null}
+async function keyWorks(j){try{var k=await crypto.subtle.importKey("jwk",j,{name:"ECDSA",namedCurve:"P-256"},false,["sign"]);var data=new TextEncoder().encode("check");
+ var sg=await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},k,data);var v=await crypto.subtle.importKey("jwk",PUB,{name:"ECDSA",namedCurve:"P-256"},false,["verify"]);
+ return await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},v,sg,data)}catch(e){return false}}
+function showLock(){PRIV=null;$("app").hidden=true;$("lock").hidden=false;var has=!!localStorage.getItem(LK);$("setup").hidden=has;$("unlock").hidden=!has;lmsg("");
+ setTimeout(function(){var f=$(has?"up":"skey");if(f)f.focus()},50)}
+function openApp(j){PRIV=j;$("lock").hidden=true;$("app").hidden=false;$("up").value="";$("sp1").value="";$("sp2").value="";$("skey").value="";draw();rvShow()}
+$("sgo").onclick=async function(){
+ if(!(window.crypto&&crypto.subtle)){lmsg("Open this page from its https link.");return}
+ var j=parseSetup($("skey").value);if(!j){lmsg("That setup code is not right. Copy it again from your private Code Maker.");return}
+ if(!(await keyWorks(j))){lmsg("That setup code does not match NetPlay. Copy it again.");return}
+ var p1=$("sp1").value,p2=$("sp2").value;if(p1.length<8){lmsg("Choose a password with at least 8 characters.");return}if(p1!==p2){lmsg("The two passwords are different.");return}
+ var salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),k=await kdf(p1,salt);
+ var ct=await crypto.subtle.encrypt({name:"AES-GCM",iv:iv},k,new TextEncoder().encode(JSON.stringify(j)));
+ localStorage.setItem(LK,JSON.stringify({v:1,s:b64(salt),i:b64(iv),c:b64(ct)}));
+ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+ openApp(j);msg("This phone is set up. Next time, just enter your password.")};
+$("ugo").onclick=async function(){
+ var r;try{r=JSON.parse(localStorage.getItem(LK)||"null")}catch(e){r=null}if(!r){showLock();return}
+ var pw=$("up").value;if(!pw){lmsg("Enter your password.");return}
+ try{var k=await kdf(pw,unb(r.s));var pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb(r.i)},k,unb(r.c));openApp(JSON.parse(new TextDecoder().decode(pt)))}
+ catch(e){lmsg("Wrong password. Try again.");$("up").select()}};
+$("up").onkeydown=function(e){if(e.key==="Enter")$("ugo").click()};
+$("sp2").onkeydown=function(e){if(e.key==="Enter")$("sgo").click()};
+$("lockb").onclick=function(){showLock()};
+$("ureset").onclick=function(){if(this.dataset.arm!=="1"){this.dataset.arm="1";this.textContent="Press again to remove the key";return}
+ localStorage.removeItem(LK);this.dataset.arm="";this.textContent="Remove the key from this phone";showLock();lmsg("Key removed. Set up again with your phone setup code.")};
+var HID=0;document.addEventListener("visibilitychange",function(){if(document.hidden)HID=Date.now();else if(PRIV&&HID&&Date.now()-HID>5*60000)showLock()});
+if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(function(){});
+showLock();
+</script></main></body></html>
