@@ -99,12 +99,13 @@ function draw(){
   c.forEach(function(x){var mins=(x.el!=null)?Math.max(0,Math.floor(((+x.el||0)+Math.max(0,Date.now()-(+D.t||lastOk)))/60000)):null;
     h+='<div class="card"><div class="ch"><b>'+esc(t.court)+' '+esc(x.n)+'</b><span>'+esc(t[x.cat]||x.cat||"")+(mins!=null?' · '+mins+' '+esc(t.min):'')+'</span></div><div class="vs"><div class="t">'+arr(x.a).map(function(p){return'<div>'+esc(p)+'</div>'}).join("")+'</div><div class="x">VS</div><div class="t">'+arr(x.b).map(function(p){return'<div>'+esc(p)+'</div>'}).join("")+'</div></div></div>'});
   h+='<h2>'+esc(t.next)+'</h2>';
+  var vsg=function(g){g=arr(g);if(g.length===4)return'<div class="vs"><div class="t"><div>'+esc(g[0])+'</div><div>'+esc(g[1])+'</div></div><div class="x">VS</div><div class="t"><div>'+esc(g[2])+'</div><div>'+esc(g[3])+'</div></div></div>';return'<div class="nx">'+g.map(function(p){return'<span class="chip">'+esc(p)+'</span>'}).join("")+'</div>'};
   var nc=arr(D.nc);
-  nc.forEach(function(g){var gp=arr(g.p);h+='<div class="card go"><div class="ch"><b>'+esc(t.go)+' '+esc(g.n)+'</b></div>'+(D.tn&&gp.length===2?'<div class="vs"><div class="t"><div>'+esc(gp[0])+'</div></div><div class="x">VS</div><div class="t"><div>'+esc(gp[1])+'</div></div></div>':'<div class="nx">'+gp.map(function(p){return'<span class="chip">'+esc(p)+'</span>'}).join("")+'</div>')+'</div>'});
+  nc.forEach(function(g){var gp=arr(g.p);h+='<div class="card go"><div class="ch"><b>'+esc(t.go)+' '+esc(g.n)+'</b></div>'+(D.tn&&gp.length===2?'<div class="vs"><div class="t"><div>'+esc(gp[0])+'</div></div><div class="x">VS</div><div class="t"><div>'+esc(gp[1])+'</div></div></div>':vsg(gp))+'</div>'});
   var tm=arr(D.tm);
   tm.forEach(function(m,i){h+='<div class="card"><div class="vs"><div class="t"><div>'+esc(m.a)+'</div></div><div class="x">VS</div><div class="t"><div>'+esc(m.b)+'</div></div></div></div>'});
   if(!n.length&&!nc.length&&!tm.length)h+='<div class="card empty">'+esc(t.nonext)+'</div>';
-  else if(n.length)h+='<div class="card">'+n.map(function(g,i){return'<div class="nxn">'+(n.length>1?'<small>#'+(i+1)+'</small>':'')+'<div class="nx">'+arr(g).map(function(p){return'<span class="chip">'+esc(p)+'</span>'}).join("")+'</div></div>'}).join("")+'</div>';
+  else if(n.length)h+=n.map(function(g,i){return'<div class="card">'+(n.length>1?'<div class="ch"><b>#'+(i+1)+'</b></div>':'')+vsg(g)+'</div>'}).join("");
   h+='<h2>'+esc(t.rank)+'</h2><div class="gpd">'+esc(t.gpd)+'</div>';
   if(!r.length)h+='<div class="card empty">'+esc(t.norank)+'</div>';
   else h+='<div class="card" style="padding:2px 0"><ol>'+r.map(function(p,i){return'<li><span class="pos">'+(i+1)+'</span><span class="nm">'+esc(p.n)+(p.l?' <span class="lvl">'+esc(p.l)+'</span>':'')+'</span><span class="wl"><b>'+(+p.w||0)+'</b> '+esc(t.w)+' &nbsp;<b>'+(+p.x||0)+'</b> '+esc(t.l)+' &nbsp;·&nbsp; <b>'+(+p.p||0)+'</b> '+esc(t.gp)+(p.pt!=null?' &nbsp;·&nbsp; <b>'+(+p.pt||0)+'</b> '+esc(t.pts):'')+'</span></li>'}).join("")+'</ol></div>';
