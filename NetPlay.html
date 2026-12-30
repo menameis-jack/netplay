@@ -664,15 +664,15 @@ function pdfSport(doc,x,y,z,kind){
 function tnRank(){try{var T0=TN();if(!PRO||!T0.pairs.length||!(S.tnv||(S.ended&&T0.ms.some(function(m){return m.st==="d"}))))return null;return tnStand().map(function(o){return{n:tnLbl(o.p),p:o.gp,w:o.w,x:o.x,left:false}})}catch(e){return null}}
 function rankTable(doc,y0,skip){
   var rows=tnRank()||S.pl.filter(function(p){return !skip||!skip[p.id]}).sort(function(a,b){return (!a.p)-(!b.p)||b.w-a.w||a.x-b.x||(b.p?b.w/b.p:0)-(a.p?a.w/a.p:0)||a.n.localeCompare(b.n)}),W=emoImg("\ud83c\udfc6"),L=emoImg("\ud83d\ude2d"),IS=11,GAP=3;
-  doc.autoTable({startY:y0,head:[["No.",tnRank()?"Pair":"Name","Wins","Losses","GP"]],
+  doc.autoTable({startY:y0,margin:{left:40,right:doc.internal.pageSize.getWidth()-423},head:[["No.",tnRank()?"Pair":"Name","Wins","Losses","GP"]],
     body:rows.map(function(p,i){return[i+1,p.n+(p.left?"  (LEFT EARLY)":""),"("+(p.w||0)+")","("+(p.x||0)+")",p.p||0]}),
     styles:{fontSize:10,cellPadding:{top:6,bottom:6,left:5,right:5},minCellHeight:24},
-    columnStyles:{0:{cellWidth:34},2:{cellWidth:150},3:{cellWidth:150},4:{cellWidth:36}},
+    columnStyles:{0:{cellWidth:32},2:{cellWidth:96},3:{cellWidth:96},4:{cellWidth:34}},
     didDrawCell:function(d){
       if(d.section!=="body")return;var p=rows[d.row.index],c=d.column.index;if(!p||(c!==2&&c!==3))return;
       var n=c===2?p.w:p.x,img=c===2?W:L;if(!n||!img)return;
-      var tw2=typeof doc.getTextWidth==="function"?doc.getTextWidth("("+n+")"):18,k=Math.min(n,8),x=d.cell.x+5+tw2+6,y=d.cell.y+(d.cell.height-IS)/2,i;
-      for(i=0;i<k;i++)doc.addImage(img,"PNG",x+i*(IS+GAP),y,IS,IS);
+      var tw2=typeof doc.getTextWidth==="function"?doc.getTextWidth("("+n+")"):18,k=Math.min(n,8),x=d.cell.x+5+tw2+6,st=Math.min(IS+GAP,(d.cell.x+d.cell.width-3-x)/k),z=Math.min(IS,st*.85),y=d.cell.y+(d.cell.height-z)/2,i;
+      for(i=0;i<k;i++)doc.addImage(img,"PNG",x+i*st,y,z,z);
     }})}
 var PRO=false,LIC=false,BULKTXT="",PROI=null,PUBK={"key_ops":["verify"],"ext":true,"kty":"EC","x":"qF0pY-JGSvmp0yJ80quA4KAnCxejelwjw8eSQUG9NLo","y":"0HZSW3DoPFnJHGRQIR-7NR9huUeAzKkyuemIgerGOlo","crv":"P-256"},FREE_COURTS=5,FREE_PLAYERS=99999,PROCATS=["mnu","wdu","mxu","mna","wda","mxa"],PRO_MAIL="netplayqueue@gmail.com",PRO_INFO="";
 function toast(m){var t=document.getElementById("toast");if(!t){t=document.createElement("div");t.id="toast";t.setAttribute("role","status");document.body.appendChild(t)}t.textContent=m;t.style.display="block";var ib=document.getElementById("inst");if(ib&&ib.className==="on"){ib.className="hold"}clearTimeout(toast.h);toast.h=setTimeout(function(){t.style.display="none";var ib2=document.getElementById("inst");if(ib2&&ib2.className==="hold")ib2.className="on"},4200)}
@@ -822,7 +822,7 @@ async function proActivate(){
 function buyLink(plan,price){var id=devId(),sub="NetPlay Queue Pro - "+plan,body="Hello, I would like to buy NetPlay Queue Pro ("+plan+", "+price+").\n\nMy Device ID: "+id+"\n\nSecond device ID (open Menu on the other device and copy it): \n\nPlease send me your payment details. Thank you!";return'mailto:'+PRO_MAIL+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body)}
 var PROX=null;
 function dayDiff(a,b){return Math.round((new Date(b+"T00:00").getTime()-new Date(a+"T00:00").getTime())/864e5)}
-var APPV=201,UPDV=0,UPDT=0,UPDH=false,UPDB=false,UPDW=false,UPDL=0;
+var APPV=202,UPDV=0,UPDT=0,UPDH=false,UPDB=false,UPDW=false,UPDL=0;
 async function updFetch(){ UPDT=Date.now();if(!/^https?:$/.test(location.protocol)||typeof fetch!=="function")return;
   try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){try{r.update()}catch(e){}})}).catch(function(){});
     var r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;var j=await r.json(),v=+(j&&j.v);if(!isFinite(v)||v<=APPV)return;if(v===UPDV){if(UPDH&&Date.now()-UPDL>6e5){UPDH=false;render()}return}UPDV=v;UPDH=false;render()}catch(e){}}
@@ -1316,16 +1316,17 @@ function exportPdf(kind){
   doc.autoTable({startY:Math.max(sy,doc.lastAutoTable.finalY)+20,head:[qm?(function(){var h=D.HD.slice(1,14);h.splice(1,0,"Level");h.push("Left early");return h})():D.HD.slice(1,13)],body:(function(){var no={},c=0;return D.rows.map(function(r){if(!no[r[0]])no[r[0]]=++c;var o=r.slice(1,qm?14:13).map(n2);o[0]=no[r[0]]+". "+o[0];if(qm){var pp=P(r[0]);o.splice(1,0,pp&&LV[pp.l]!=null?LV[pp.l]:"");o.push(pp&&pp.left?"Left"+(pp.lt?" at "+pp.lt:""):"")}return o})})(),styles:{fontSize:6.5}});
   if(qm){var rt=D.tr.filter(function(r){return !P(r[2])}),ky=function(r){return r.filter(function(x,i){return i!==0&&i!==2}).map(n2)};
     if(rt.length){var ry=head("Transactions of players no longer registered",10);doc.autoTable({startY:ry+6,head:[D.TH.filter(function(x,i){return i!==0&&i!==2})],body:rt.map(ky),styles:{fontSize:6.5}})}}
-  /* 4. Win Ranking */
+  /* 4. Win Ranking, with the games log beside it. Start a new page when only a row or two would fit here. */
+  if(fy()+26>ph-140){doc.addPage();doc.lastAutoTable.finalY=18}
   var rtt=tnRank()?"Pair Ranking":"Win Ranking",ry2=head(rtt,14),tw=typeof doc.getTextWidth==="function"?doc.getTextWidth(rtt):130;
   pdfSport(doc,40+tw+10,ry2-15,20,sport());doc.setFontSize(9);
-  rankTable(doc,ry2+10);
+  var rpg=doc.internal.getCurrentPageInfo().pageNumber;rankTable(doc,ry2+10);
   /* 5. Recent games log */
   var hl=(S.h||[]).map(function(x){return unesc(x).replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,"").replace(/\s+/g," ").trim()});
   try{var TT=TN();TT.ms.filter(function(m){return m.st==="d"}).sort(function(a,b){return a.dn-b.dn}).forEach(function(m){var A=tnPair(m.a),B=tnPair(m.b);if(!A||!B)return;var g=m.g&&m.g[0],hs=g&&g[0]!=null,wa=m.win===m.a,W2=wa?A:B,L2=wa?B:A;
     hl.push("Tournament: "+tnLbl(W2)+" beat "+tnLbl(L2)+(hs?" "+(wa?g[0]:g[1])+"-"+(wa?g[1]:g[0])+", margin "+Math.abs(g[0]-g[1])+" points":"")+(m.ms?" ("+mins(m.ms)+(m.cl?" on court "+m.cl:"")+")":""))})}catch(e){}
   hl=hl.map(function(x,i){return[i+1,x]});
-  if(hl.length){var ly=head("Recent games log ("+hl.length+" games, "+S.gd+")",12);doc.autoTable({startY:ly+6,head:[["No.","Game"]],body:hl,styles:{fontSize:7}})}
+  if(hl.length){doc.setPage(rpg);doc.setFontSize(12);doc.text("Recent games log ("+hl.length+" game"+(hl.length===1?"":"s")+", "+S.gd+")",449,ry2);doc.autoTable({startY:ry2+10,margin:{left:449},head:[["No.","Game"]],body:hl,styles:{fontSize:7},columnStyles:{0:{cellWidth:30}}})}
   saveFile("netplay-payments-"+(qm?"QM":"player")+"-"+(S.gd||"game")+".pdf",doc.output("blob"));
   S.pdfx=S.pdfx||{};S.pdfx[qm?"q":"p"]=pdfSig();if(S.endmsg&&!pdfNeed().length)S.endmsg="";save();render();
 }
