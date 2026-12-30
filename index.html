@@ -662,11 +662,11 @@ function pdfSport(doc,x,y,z,kind){
   try{doc.setDrawColor(0,0,0);doc.setFillColor(0,0,0)}catch(e){}
 }
 function tnRank(){try{var T0=TN();if(!PRO||!T0.pairs.length||!(S.tnv||(S.ended&&T0.ms.some(function(m){return m.st==="d"}))))return null;return tnStand().map(function(o){return{n:tnLbl(o.p),p:o.gp,w:o.w,x:o.x,left:false}})}catch(e){return null}}
-function rankTable(doc,y0,skip){
-  var rows=tnRank()||S.pl.filter(function(p){return !skip||!skip[p.id]}).sort(function(a,b){return (!a.p)-(!b.p)||b.w-a.w||a.x-b.x||(b.p?b.w/b.p:0)-(a.p?a.w/a.p:0)||a.n.localeCompare(b.n)}),W=emoImg("\ud83c\udfc6"),L=emoImg("\ud83d\ude2d"),IS=11,GAP=3;
-  doc.autoTable({startY:y0,margin:{left:40,right:doc.internal.pageSize.getWidth()-423},head:[["No.",tnRank()?"Pair":"Name","Wins","Losses","GP"]],
+function rankTable(doc,y0,skip,z,mg){z=z||0;var Q=function(a,b){return a+(b-a)*z};
+  var rows=tnRank()||S.pl.filter(function(p){return !skip||!skip[p.id]}).sort(function(a,b){return (!a.p)-(!b.p)||b.w-a.w||a.x-b.x||(b.p?b.w/b.p:0)-(a.p?a.w/a.p:0)||a.n.localeCompare(b.n)}),W=emoImg("\ud83c\udfc6"),L=emoImg("\ud83d\ude2d"),IS=Q(11,9),GAP=Q(3,2);
+  doc.autoTable({startY:y0,margin:mg,head:[["No.",tnRank()?"Pair":"Name","Wins","Losses","GP"]],
     body:rows.map(function(p,i){return[i+1,p.n+(p.left?"  (LEFT EARLY)":""),"("+(p.w||0)+")","("+(p.x||0)+")",p.p||0]}),
-    styles:{fontSize:10,cellPadding:{top:6,bottom:6,left:5,right:5},minCellHeight:24},
+    styles:{fontSize:Q(10,8),cellPadding:{top:Q(6,2),bottom:Q(6,2),left:5,right:5},minCellHeight:Q(24,13.3)},
     columnStyles:{0:{cellWidth:32},2:{cellWidth:96},3:{cellWidth:96},4:{cellWidth:34}},
     didDrawCell:function(d){
       if(d.section!=="body")return;var p=rows[d.row.index],c=d.column.index;if(!p||(c!==2&&c!==3))return;
@@ -822,7 +822,7 @@ async function proActivate(){
 function buyLink(plan,price){var id=devId(),sub="NetPlay Queue Pro - "+plan,body="Hello, I would like to buy NetPlay Queue Pro ("+plan+", "+price+").\n\nMy Device ID: "+id+"\n\nSecond device ID (open Menu on the other device and copy it): \n\nPlease send me your payment details. Thank you!";return'mailto:'+PRO_MAIL+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body)}
 var PROX=null;
 function dayDiff(a,b){return Math.round((new Date(b+"T00:00").getTime()-new Date(a+"T00:00").getTime())/864e5)}
-var APPV=202,UPDV=0,UPDT=0,UPDH=false,UPDB=false,UPDW=false,UPDL=0;
+var APPV=203,UPDV=0,UPDT=0,UPDH=false,UPDB=false,UPDW=false,UPDL=0;
 async function updFetch(){ UPDT=Date.now();if(!/^https?:$/.test(location.protocol)||typeof fetch!=="function")return;
   try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){try{r.update()}catch(e){}})}).catch(function(){});
     var r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;var j=await r.json(),v=+(j&&j.v);if(!isFinite(v)||v<=APPV)return;if(v===UPDV){if(UPDH&&Date.now()-UPDL>6e5){UPDH=false;render()}return}UPDV=v;UPDH=false;render()}catch(e){}}
@@ -1294,13 +1294,16 @@ function exportPdf(kind){
       D.rows=D.rows.map(function(r,i){return[r,i,gp(r[0])]}).sort(function(a,b){return a[2]-b[2]||a[1]-b[1]}).map(function(x){return x[0]})}}
   else{var gk=function(id){var p=P(id);if(!p)return 9;var st=pst(p);if(st==="exempt")return 0;if(st==="partial")return 1;if(st==="unpaid")return 2;var l=lastTx(p),m=l?mOf(l):"";return m==="Cash"?3:m==="Bank Transfer"?4:m==="Online Payment"?5:6};
     D.rows=D.rows.map(function(r,i){return[r,i,gk(r[0])]}).sort(function(a,b){return a[2]-b[2]||a[1]-b[1]}).map(function(x){return x[0]})}
+  /* Saves paper: z goes from 0 (roomy) to 1 (tight). Use the roomiest layout that still gives the fewest pages. */
+  function draw(z){
+  var L=function(a,b){return a+(b-a)*z},M=L(40,26),mt=L(40,22),mb=L(40,16),pad=function(a,b){return{top:L(5,a),bottom:L(5,a),left:L(5,b),right:L(5,b)}},mg=function(l,r){return{left:l,right:r,top:mt,bottom:mb}};
   var doc=new window.jspdf.jsPDF({unit:"pt",format:"a4",orientation:"landscape"}),n2=function(v){return typeof v==="number"?v.toFixed(2):v},now=Date.now(),
     pw=(doc.internal&&doc.internal.pageSize&&doc.internal.pageSize.getWidth)?doc.internal.pageSize.getWidth():841.89,
     ph=(doc.internal&&doc.internal.pageSize&&doc.internal.pageSize.getHeight)?doc.internal.pageSize.getHeight():595.28;
   function fy(){return doc.lastAutoTable?doc.lastAutoTable.finalY:70}
-  function head(txt,sz){var y=fy()+26;if(y>ph-70){doc.addPage();y=44}doc.setFontSize(sz||12);doc.text(txt,40,y);return y}
-  doc.setFontSize(16);doc.text(qm?"NetPlay Queue - Payment Summary (Queue Master copy)":"NetPlay Queue - Payment Summary (Player copy)",pw/2,40,{align:"center"});doc.setFontSize(9);
-  doc.text("Game date: "+S.gd+"   Generated: "+dtStr(now)+" "+tmStr(now)+"   Game date only. Filters: status "+(S.rfs||"all")+", method "+(S.rfm||"all"),pw/2,58,{align:"center"});
+  function head(txt,sz){var y=fy()+L(26,17);if(y>ph-70){doc.addPage();y=mt+4}doc.setFontSize(sz||12);doc.text(txt,M,y);return y}
+  doc.setFontSize(L(16,13));doc.text(qm?"NetPlay Queue - Payment Summary (Queue Master copy)":"NetPlay Queue - Payment Summary (Player copy)",pw/2,L(40,24),{align:"center"});doc.setFontSize(L(9,8));
+  doc.text("Game date: "+S.gd+"   Generated: "+dtStr(now)+" "+tmStr(now)+"   Game date only. Filters: status "+(S.rfs||"all")+", method "+(S.rfm||"all"),pw/2,L(58,36),{align:"center"});
   /* 1. Summary */
   var sumRows=D.sum.filter(function(r){return qm||!/^Total (Exempted|Expected Collection|Amount Collected)$/.test(r[0])}).map(function(r){return[r[0],typeof r[1]==="number"&&/Expected|Collected|Outstanding|Refund/.test(r[0])?r[1].toFixed(2):String(r[1])]});
   sumRows.unshift(["Number of Courts Rented",labels().length+" (Court "+labels().join(", ")+")"]);
@@ -1308,25 +1311,27 @@ function exportPdf(kind){
   if(fixedMode())sumRows.splice(1,0,["Fixed amount per player",(+S.cf.fx||0).toFixed(2)]);
   if(fixedMode()&&qm)sumRows.splice(2,0,[BW()+" total",(+S.cf.sh||0).toFixed(2)],["Court rental total",(+S.cf.ch||0).toFixed(2)],["Total ("+BW().toLowerCase()+" + court rental)",((+S.cf.sh||0)+(+S.cf.ch||0)).toFixed(2)],["Total cost (fixed amount x players)",total().toFixed(2)]);
   if(!fixedMode())sumRows.splice(1,0,[BW()+" amount",(+S.cf.sh||0).toFixed(2)],["Court rental amount",(+S.cf.ch||0).toFixed(2)],["Total ("+BW().toLowerCase()+" + court rental)",total().toFixed(2)]);
-  doc.autoTable({startY:70,head:[["Summary","Value"]],body:sumRows,styles:{fontSize:8},tableWidth:300});
+  doc.autoTable({startY:L(70,43),margin:mg(M,40),head:[["Summary","Value"]],body:sumRows,styles:{fontSize:L(8,7.5),cellPadding:pad(1.2,4)},tableWidth:300});
   var sy=doc.lastAutoTable.finalY;
   /* 2. Payment method, beside the summary */
-  if(!(fixedMode()&&!qm))doc.autoTable({startY:70,margin:{left:406},head:[["Payment method","Transactions","Net amount"]],body:D.bym.map(function(r){return r.map(n2)}),styles:{fontSize:8},tableWidth:300});
+  if(!(fixedMode()&&!qm))doc.autoTable({startY:L(70,43),margin:mg(406,40),head:[["Payment method","Transactions","Net amount"]],body:D.bym.map(function(r){return r.map(n2)}),styles:{fontSize:L(8,7.5),cellPadding:pad(1.2,4)},tableWidth:300});
   /* 3. Players */
-  doc.autoTable({startY:Math.max(sy,doc.lastAutoTable.finalY)+20,head:[qm?(function(){var h=D.HD.slice(1,14);h.splice(1,0,"Level");h.push("Left early");return h})():D.HD.slice(1,13)],body:(function(){var no={},c=0;return D.rows.map(function(r){if(!no[r[0]])no[r[0]]=++c;var o=r.slice(1,qm?14:13).map(n2);o[0]=no[r[0]]+". "+o[0];if(qm){var pp=P(r[0]);o.splice(1,0,pp&&LV[pp.l]!=null?LV[pp.l]:"");o.push(pp&&pp.left?"Left"+(pp.lt?" at "+pp.lt:""):"")}return o})})(),styles:{fontSize:6.5}});
+  doc.autoTable({startY:Math.max(sy,doc.lastAutoTable.finalY)+L(20,8),margin:mg(M,M),head:[qm?(function(){var h=D.HD.slice(1,14);h.splice(1,0,"Level");h.push("Left early");return h})():D.HD.slice(1,13)],body:(function(){var no={},c=0;return D.rows.map(function(r){if(!no[r[0]])no[r[0]]=++c;var o=r.slice(1,qm?14:13).map(n2);o[0]=no[r[0]]+". "+o[0];if(qm){var pp=P(r[0]);o.splice(1,0,pp&&LV[pp.l]!=null?LV[pp.l]:"");o.push(pp&&pp.left?"Left"+(pp.lt?" at "+pp.lt:""):"")}return o})})(),styles:{fontSize:6.5,cellPadding:pad(1.6,2.5)}});
   if(qm){var rt=D.tr.filter(function(r){return !P(r[2])}),ky=function(r){return r.filter(function(x,i){return i!==0&&i!==2}).map(n2)};
-    if(rt.length){var ry=head("Transactions of players no longer registered",10);doc.autoTable({startY:ry+6,head:[D.TH.filter(function(x,i){return i!==0&&i!==2})],body:rt.map(ky),styles:{fontSize:6.5}})}}
+    if(rt.length){var ry=head("Transactions of players no longer registered",10);doc.autoTable({startY:ry+6,head:[D.TH.filter(function(x,i){return i!==0&&i!==2})],body:rt.map(ky),margin:mg(M,M),styles:{fontSize:6.5,cellPadding:pad(1.6,2.5)}})}}
   /* 4. Win Ranking, with the games log beside it. Start a new page when only a row or two would fit here. */
-  if(fy()+26>ph-140){doc.addPage();doc.lastAutoTable.finalY=18}
-  var rtt=tnRank()?"Pair Ranking":"Win Ranking",ry2=head(rtt,14),tw=typeof doc.getTextWidth==="function"?doc.getTextWidth(rtt):130;
-  pdfSport(doc,40+tw+10,ry2-15,20,sport());doc.setFontSize(9);
-  var rpg=doc.internal.getCurrentPageInfo().pageNumber;rankTable(doc,ry2+10);
+  if(fy()+L(26,17)>ph-L(140,85)){doc.addPage();doc.lastAutoTable.finalY=mt+4-L(26,17)}
+  var rtt=tnRank()?"Pair Ranking":"Win Ranking",ry2=head(rtt,L(14,11)),tw=typeof doc.getTextWidth==="function"?doc.getTextWidth(rtt):130;
+  pdfSport(doc,M+tw+8,ry2-L(15,11),L(20,14),sport());doc.setFontSize(9);
+  var rpg=doc.internal.getCurrentPageInfo().pageNumber;rankTable(doc,ry2+L(10,5),null,z,mg(M,pw-M-383));
   /* 5. Recent games log */
   var hl=(S.h||[]).map(function(x){return unesc(x).replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,"").replace(/\s+/g," ").trim()});
   try{var TT=TN();TT.ms.filter(function(m){return m.st==="d"}).sort(function(a,b){return a.dn-b.dn}).forEach(function(m){var A=tnPair(m.a),B=tnPair(m.b);if(!A||!B)return;var g=m.g&&m.g[0],hs=g&&g[0]!=null,wa=m.win===m.a,W2=wa?A:B,L2=wa?B:A;
     hl.push("Tournament: "+tnLbl(W2)+" beat "+tnLbl(L2)+(hs?" "+(wa?g[0]:g[1])+"-"+(wa?g[1]:g[0])+", margin "+Math.abs(g[0]-g[1])+" points":"")+(m.ms?" ("+mins(m.ms)+(m.cl?" on court "+m.cl:"")+")":""))})}catch(e){}
   hl=hl.map(function(x,i){return[i+1,x]});
-  if(hl.length){doc.setPage(rpg);doc.setFontSize(12);doc.text("Recent games log ("+hl.length+" game"+(hl.length===1?"":"s")+", "+S.gd+")",449,ry2);doc.autoTable({startY:ry2+10,margin:{left:449},head:[["No.","Game"]],body:hl,styles:{fontSize:7},columnStyles:{0:{cellWidth:30}}})}
+  if(hl.length){doc.setPage(rpg);doc.setFontSize(L(12,10));doc.text("Recent games log ("+hl.length+" game"+(hl.length===1?"":"s")+", "+S.gd+")",M+409,ry2);doc.autoTable({startY:ry2+L(10,5),margin:mg(M+409,M),head:[["No.","Game"]],body:hl,styles:{fontSize:7,cellPadding:pad(1.6,3)},columnStyles:{0:{cellWidth:L(30,22)}}})}
+  return doc}
+  var doc=draw(1),np=doc.getNumberOfPages(),zs=[0,.2,.4,.6,.7,.8,.9],zi,d2;for(zi=0;zi<zs.length;zi++){d2=draw(zs[zi]);if(d2.getNumberOfPages()<=np){doc=d2;break}}
   saveFile("netplay-payments-"+(qm?"QM":"player")+"-"+(S.gd||"game")+".pdf",doc.output("blob"));
   S.pdfx=S.pdfx||{};S.pdfx[qm?"q":"p"]=pdfSig();if(S.endmsg&&!pdfNeed().length)S.endmsg="";save();render();
 }
