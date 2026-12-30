@@ -666,7 +666,7 @@ function rankTable(doc,y0,skip,mg){
   var rows=tnRank()||S.pl.filter(function(p){return !skip||!skip[p.id]}).sort(function(a,b){return (!a.p)-(!b.p)||b.w-a.w||a.x-b.x||(b.p?b.w/b.p:0)-(a.p?a.w/a.p:0)||a.n.localeCompare(b.n)}),W=emoImg("\ud83c\udfc6"),L=emoImg("\ud83d\ude2d"),IS=12,GAP=2;
   doc.autoTable({startY:y0,margin:mg,head:[["No.",tnRank()?"Pair":"Name","Wins","Losses","GP"]],
     body:rows.map(function(p,i){return[i+1,p.n+(p.left?"  (LEFT EARLY)":""),"("+(p.w||0)+")","("+(p.x||0)+")",p.p||0]}),
-    rowPageBreak:"avoid",styles:{fontSize:12,cellPadding:{top:4,bottom:4,left:5,right:5}},
+    rowPageBreak:"avoid",styles:{fontSize:12,valign:"middle",cellPadding:{top:4,bottom:4,left:5,right:5}},
     columnStyles:{0:{cellWidth:34},2:{cellWidth:90},3:{cellWidth:90},4:{cellWidth:34}},
     didDrawCell:function(d){
       if(d.section!=="body")return;var p=rows[d.row.index],c=d.column.index;if(!p||(c!==2&&c!==3))return;
@@ -822,7 +822,7 @@ async function proActivate(){
 function buyLink(plan,price){var id=devId(),sub="NetPlay Queue Pro - "+plan,body="Hello, I would like to buy NetPlay Queue Pro ("+plan+", "+price+").\n\nMy Device ID: "+id+"\n\nSecond device ID (open Menu on the other device and copy it): \n\nPlease send me your payment details. Thank you!";return'mailto:'+PRO_MAIL+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body)}
 var PROX=null;
 function dayDiff(a,b){return Math.round((new Date(b+"T00:00").getTime()-new Date(a+"T00:00").getTime())/864e5)}
-var APPV=204,UPDV=0,UPDT=0,UPDH=false,UPDB=false,UPDW=false,UPDL=0;
+var APPV=205,UPDV=0,UPDT=0,UPDH=false,UPDB=false,UPDW=false,UPDL=0;
 async function updFetch(){ UPDT=Date.now();if(!/^https?:$/.test(location.protocol)||typeof fetch!=="function")return;
   try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){try{r.update()}catch(e){}})}).catch(function(){});
     var r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;var j=await r.json(),v=+(j&&j.v);if(!isFinite(v)||v<=APPV)return;if(v===UPDV){if(UPDH&&Date.now()-UPDL>6e5){UPDH=false;render()}return}UPDV=v;UPDH=false;render()}catch(e){}}
@@ -1042,7 +1042,7 @@ function tnAct(act,t){
   else if(act==="tnstartg"){if(!m||m.st!=="a")return;snap();m.st="r";m.t0=Date.now();m.sc=null}
   else if(act==="tnback"){if(!m||(m.st!=="a"&&m.st!=="r"))return;snap();if(m.old){m.g=m.old.g;m.win=m.old.win;m.dn=m.old.dn;m.st="d";m.old=null;m.sc=null;tnStat(m,1)}else T.ms=T.ms.filter(function(x){return x!==m})}
   else if(act==="tnwin"){if(!m||m.st!=="r")return;var s0=+t.dataset.s,sc=m.sc||["",""],has=String(sc[0]).trim()!==""&&String(sc[1]).trim()!=="";
-    snap();m.g=[[has?+sc[0]:null,has?+sc[1]:null]];m.sc=null;m.win=s0===0?m.a:m.b;m.st="d";tnStat(m,1);try{var wpr=tnPair(m.win);if(wpr)celebrate([wpr.a,wpr.b].map(function(id){var q=P(id);return q?q.n:""}).filter(Boolean).join(" & ")+" won!")}catch(e){}m.cl=m.c;m.ms=m.t0?Date.now()-m.t0:0;m.c="";m.old=null;m.dn=++T.seq}
+    snap();m.g=[[has?+sc[0]:null,has?+sc[1]:null]];m.sc=null;m.win=s0===0?m.a:m.b;m.st="d";tnStat(m,1);try{var wpr=tnPair(m.win);if(wpr)celebrate([wpr.a,wpr.b].map(function(id){var q=P(id);return q?q.n:""}).filter(Boolean).join(" & ")+" won!")}catch(e){}if(m.old)m.dn=m.old.dn;else{m.cl=m.c;m.ms=m.t0?Date.now()-m.t0:0;m.dn=++T.seq}m.c="";m.old=null}
   else if(act==="tnedit"){if(!m||m.st!=="d")return;snap();if(m.sd)tnStat(m,-1);m.old={g:m.g,win:m.win,dn:m.dn};var lg=m.g&&m.g[0];m.sc=lg&&lg[0]!=null?[String(lg[0]),String(lg[1])]:["",""];m.g=[];m.st="r";m.win="";m.c=""}
   else if(act==="tnreset"){if(!armed("tnreset",t,"Tap again to reset the tournament"))return;snap();TN().ms.forEach(function(m){if(m.st==="d"&&m.win&&m.sd)tnStat(m,-1)});S.tn=tnNew()}
   if(act==="tnpickgo"||act==="tnstartg"||act==="tnnxgo")liveAutoOn();
@@ -1310,6 +1310,8 @@ function exportPdf(kind){
     if(sum+n*7>av){
       hd=hd.map(function(h){return h.replace("Transaction ","Trans. ").replace("Outstanding","Unpaid")});
       body=body.map(function(r){return r.map(function(v,i){v=String(v==null?"":v);if(hd[i]==="Trans. Time")return v.slice(0,5);if(hd[i]==="Trans. Date")return v.replace(/^\d{4}-/,"");if(hd[i]==="Level")return v.replace("/Novice","").replace("Intermediate","Intermed.");if(hd[i]==="Payment Status")return v.replace("PARTIALLY PAID","PARTIAL").replace("EXEMPTED","EXEMPT");if(hd[i]==="Trans. Type")return v.replace("(reversed)","(rev.)");return v})});size()}
+    /* a long first name: let its number go on the line above, so the name is not cut */
+    if(sum+n*4>av){body=body.map(function(r){r=r.slice();r[0]=String(r[0]).replace("\u00a0"," ");return r});size()}
     /* still too wide: break the longest words instead of making the text smaller */
     while(sum+n*4>av){var wi=0;mn.forEach(function(a,i){if(a>mn[wi])wi=i});if(mn[wi]<=40)break;mn[wi]-=2;sum-=2}
     var hp=Math.max(2,Math.min(5,(av-sum)/(2*n))),left=Math.max(0,av-sum-2*n*hp),need=id.map(function(f,i){return f-mn[i]}),nt=need.reduce(function(a,b){return a+b},0),k=nt?Math.min(1,left/nt):0,ex=Math.max(0,left-nt*k)/n,cs={};
