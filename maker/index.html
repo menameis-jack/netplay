@@ -306,7 +306,7 @@ $("cf").onsubmit=async function(ev){ev.preventDefault();if(BUSY||!PRIV)return;va
 $("lockb").onclick=function(){showLock()};
 $("ureset").onclick=function(){if(this.dataset.arm!=="1"){this.dataset.arm="1";this.textContent="Press again to log out";return}
  var r=rec(),safe=r&&r.u&&!localStorage.getItem("np-pend");localStorage.removeItem(LK);if(safe){localStorage.removeItem("np-codes");localStorage.removeItem("np-rev")}this.dataset.arm="";this.textContent="Log out of this device";showLock();lmsg(safe?"Logged out.":"Logged out. Your list stays on this device, because it was not fully saved online yet.")};
-fetch("../version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.n)$("appv").textContent=" \u2022 Buyers now get NetPlay "+j.n}).catch(function(){});
+fetch("https://menameis-jack.github.io/netplay/version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.n)$("appv").textContent=" \u2022 Buyers now get NetPlay "+j.n}).catch(function(){});
 var HID=0;document.addEventListener("visibilitychange",function(){if(document.hidden)HID=Date.now();else if(PRIV&&HID&&Date.now()-HID>5*60000)showLock();else if(SES)sync()});
 if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(function(){});
 showLock();
