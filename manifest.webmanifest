@@ -1,7 +1,7 @@
 {
   "name": "NetPlay Queue",
   "short_name": "NetPlay",
-  "description": "Badminton and pickleball session queue",
+  "description": "Badminton session queue",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
