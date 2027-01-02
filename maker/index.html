@@ -47,6 +47,7 @@ li button{margin:8px 6px 0 0;padding:6px 10px;font-size:13px}
 <div class="top"><h1>NetPlay Pro Code Maker</h1><button class="g" id="lockb">Lock</button></div>
 <div class="warn"><b>For the owner only.</b> Your signing key is saved on this phone, locked with your password. Lock the app when you hand your phone to someone, and keep backups of your list of codes (use <b>Backup</b> below).</div>
 
+<p style="margin:0 0 10px;font-size:13px;color:var(--mute)">Code Maker version 2<span id="appv"></span></p>
 <div class="sum"><div><b id="s1">0</b>codes made</div><div><b id="s2">0</b>active now</div><div><b id="s3">0</b>AED recorded</div></div>
 
 <h2>1. Buyer details</h2>
@@ -68,6 +69,7 @@ li button{margin:8px 6px 0 0;padding:6px 10px;font-size:13px}
 <h2>3. Send to the buyer</h2>
 <label for="out">Pro code</label><textarea id="out" placeholder="The code appears here"></textarea>
 <div class="row"><button class="g" id="cp">Copy code</button><button class="g" id="ck">Test code</button></div>
+<div class="row"><button class="g" id="cw">Copy WhatsApp message</button><button class="g" id="ow">Open WhatsApp</button></div>
 <div class="row"><button class="g" id="ce">Copy email message</button><button class="g" id="oe">Open email</button></div>
 
 <h2>4. Cancel a code (cheating or refund)</h2>
@@ -105,9 +107,15 @@ function days(c){return c.x?Math.ceil((new Date(c.x+"T23:59:59")-new Date())/864
 function isRv(c){return RV().some(function(r){return r.code===c.code})}
 function stat(c){if(isRv(c))return{t:"CANCELLED (revoked)",k:"bad"};var d=days(c);if(d===null)return{t:"Lifetime",k:"ok"};if(d<0)return{t:"Expired "+(-d)+" day"+(d===-1?"":"s")+" ago",k:"bad"};if(d<=30)return{t:"Expires in "+d+" day"+(d===1?"":"s"),k:"bad"};return{t:"Active, "+d+" days left",k:"ok"}}
 async function copy(txt,okmsg){try{await navigator.clipboard.writeText(txt);msg(okmsg)}catch(e){var t=document.createElement("textarea");t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand("copy");msg(okmsg)}catch(er){msg("Could not copy. Select the text and copy it by hand.")}t.remove()}}
-function mailBody(code,name,x,ids){
- return "Hello "+name+",\n\nThank you for buying NetPlay Queue Pro ("+(x?"valid until "+x:"lifetime license")+", up to 2 devices).\n\nYour Pro code:\n\n"+code+"\n\nHow to activate:\n1. Open NetPlay Queue on your phone.\n2. Tap More at the bottom, then open Pro & features. (On the older Full screen style: open Menu and scroll to NetPlay Pro.)\n3. Paste the code in the box and tap Unlock Pro.\n\nThis code works only on the device with Device ID "+ids.join(", ")+". If you change phone or clear your browser data, send me your new Device ID and I will help you.\n\nThank you!\nNetPlay Queue"}
-function summary(){var a=load(),act=0,sum=0;a.forEach(function(c){var d=days(c);if(d===null||d>=0)act++;sum+=+c.amt||0});$("s1").textContent=a.length;$("s2").textContent=act;$("s3").textContent=sum}
+var APP_URL="https://menameis-jack.github.io/netplay/";
+function expl(x){return x?"valid until "+x:"lifetime license"}
+function steps(){return "1. Open this link in Google Chrome (iPhone: Safari), in the same browser where you copied your Device ID:\n"+APP_URL+"\n2. Tap More at the bottom, then open Pro & features. (On the Full screen style: open Menu and scroll to NetPlay Pro.)\n3. Paste the code in the box and tap Unlock Pro."}
+function inst(){return "To install it like an app:\nAndroid: in Chrome, tap the 3 dots, then Add to Home screen or Install app.\niPhone: in Safari, tap Share, then Add to Home Screen."}
+function locked(ids){return "This code works only on Device ID "+ids.map(function(z){return z.length===8?z.slice(0,4)+"-"+z.slice(4):z}).join(" and ")+"."+(ids.length<2?" Your license is good for 2 devices. To use a second one, send me its Device ID.":"")+" If you change phone or browser, or clear your browser data, send me your new Device ID and I will help you."}
+function mailBody(code,name,x,ids){return "Hello "+name+",\n\nThank you for buying NetPlay Queue Pro ("+expl(x)+").\n\nYour Pro code:\n\n"+code+"\n\nHow to activate:\n"+steps()+"\n\n"+inst()+"\n\n"+locked(ids)+"\n\nThank you!\nNetPlay Queue"}
+function waBody(code,name,x,ids){return "Hello "+name+", thank you for buying NetPlay Queue Pro ("+expl(x)+").\n\n*How to activate*\n"+steps()+"\n\n"+inst()+"\n\n"+locked(ids)+"\n\n*Your Pro code:*\n"+code}
+function waNum(t){var d=(t||"").replace(/\D/g,"");if(d.indexOf("00")===0)d=d.slice(2);if(/^05\d{8}$/.test(d))d="971"+d.slice(1);return d.length>=10&&d.charAt(0)!=="0"?d:""}
+function summary(){var a=load(),act=0,sum=0;a.forEach(function(c){var d=days(c);if((d===null||d>=0)&&!isRv(c))act++;sum+=+c.amt||0});$("s1").textContent=a.length;$("s2").textContent=act;$("s3").textContent=sum}
 function draw(){
  var all=load(),q=($("q").value||"").toUpperCase().replace(/[^A-Z0-9@. ]/g,"").trim(),u=$("log");u.innerHTML="";summary();
  var a=all.filter(function(c){if(!q)return true;var h=((c.n||"")+" "+(c.em||"")+" "+(c.ph||"")+" "+(c.d||[]).join(" ")).toUpperCase().replace(/[^A-Z0-9@. ]/g,"");return h.indexOf(q)>=0});
@@ -153,16 +161,18 @@ $("go").onclick=async function(){
  dupOk="";$("go").textContent="Create code";
  var v=$("len").value,x="";
  if(v==="date"){x=$("d").value;if(!x){msg("Choose an end date.");return}}
- else if(v!=="life"){var d=new Date();d.setMonth(d.getMonth()+(+v));x=ymd(d)}
+ else if(v!=="life"){var d=new Date(),dd=d.getDate();d.setMonth(d.getMonth()+(+v));if(d.getDate()!==dd)d.setDate(0);x=ymd(d)}
  var pl={n:n,x:x,d:ids,i:Date.now().toString(36)},em0=$("em").value.trim();if(em0)pl.e=em0.slice(0,80);
  var code=await sign(pl);
  $("out").value=code;var now=new Date(),a=load();
  last={n:n,em:$("em").value.trim(),ph:$("ph").value.trim(),x:x,d:ids,amt:+$("amt").value||0,note:$("note").value.trim(),t:ymd(now)+" "+pad(now.getHours())+":"+pad(now.getMinutes()),code:code};
- a.push(last);store(a);draw();["n","em","ph","d1","d2","note"].forEach(function(i){$(i).value=""});msg("Code created and saved to your list. Next: Copy email message, or Open email.")};
+ a.push(last);store(a);draw();["n","em","ph","d1","d2","note"].forEach(function(i){$(i).value=""});msg("Code created and saved to your list. Next: send it by WhatsApp or email.")};
 $("cp").onclick=function(){var c=$("out").value;if(!c){msg("Create a code first.");return}copy(c,"Code copied.")};
 $("ck").onclick=async function(){var c=$("out").value;if(!c){msg("Create or paste a code first.");return}msg(await check(c))};
 function cur(){var c=$("out").value.trim();if(!c){msg("Create a code first, or press Show code on a list item.");return null}
  var e=load().filter(function(z){return z.code===c})[0]||last;if(!e){var p=c.split(".");try{var d=JSON.parse(new TextDecoder().decode(unb(p[1])));e={n:d.n,x:d.x,d:d.d||[],code:c}}catch(er){msg("Not a valid code.");return null}}return e}
+$("cw").onclick=function(){var e=cur();if(!e)return;copy(waBody(e.code,e.n,e.x,e.d),"WhatsApp message copied. Paste it into the chat with the buyer.")};
+$("ow").onclick=function(){var e=cur();if(!e)return;window.open("https://wa.me/"+waNum(e.ph)+"?text="+encodeURIComponent(waBody(e.code,e.n,e.x,e.d)),"_blank","noopener")};
 $("ce").onclick=function(){var e=cur();if(!e)return;copy("Subject: Your NetPlay Queue Pro code\n\n"+mailBody(e.code,e.n,e.x,e.d),"Email message copied. Paste it into your email.")};
 $("oe").onclick=function(){var e=cur();if(!e)return;location.href="mailto:"+encodeURIComponent(e.em||"")+"?subject="+encodeURIComponent("Your NetPlay Queue Pro code")+"&body="+encodeURIComponent(mailBody(e.code,e.n,e.x,e.d))};
 $("cl").onclick=function(){var a=load();if(!a.length){msg("Nothing to copy yet.");return}copy(a.map(function(c){return[c.t,c.n,c.ph||"",c.em||"",(c.d||[]).join("+"),plan(c),(c.amt||0)+" AED",c.note||""].join(" | ")}).join("\n"),"List copied. Paste it into a note or email.")};
@@ -211,6 +221,7 @@ $("sp2").onkeydown=function(e){if(e.key==="Enter")$("sgo").click()};
 $("lockb").onclick=function(){showLock()};
 $("ureset").onclick=function(){if(this.dataset.arm!=="1"){this.dataset.arm="1";this.textContent="Press again to remove the key";return}
  localStorage.removeItem(LK);this.dataset.arm="";this.textContent="Remove the key from this phone";showLock();lmsg("Key removed. Set up again with your phone setup code.")};
+fetch("../version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v)$("appv").textContent=" \u2022 Buyers now get NetPlay version "+j.v}).catch(function(){});
 var HID=0;document.addEventListener("visibilitychange",function(){if(document.hidden)HID=Date.now();else if(PRIV&&HID&&Date.now()-HID>5*60000)showLock()});
 if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(function(){});
 showLock();
