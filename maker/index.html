@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NetPlay Code Maker</title>
+<title>NetPlay Pro Code Maker</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#7a64d8">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Code Maker">
+<meta name="apple-mobile-web-app-title" content="Pro Code Maker">
 <link rel="icon" type="image/png" href="icon-192.png">
 <style>
 :root{--bg:#f7f4fd;--surface:#fff;--ink:#2e2a4f;--mute:#6b6791;--line:#ddd6f3;--acc:#7a64d8;--ok:#1f7a5a;--bad:#c0392b}
@@ -38,8 +38,14 @@ li button{margin:8px 6px 0 0;padding:6px 10px;font-size:13px}
 </style></head><body><main>
 <section id="lock">
 <img src="icon-192.png" alt="">
-<h1>NetPlay Code Maker</h1>
-<div id="setup" hidden><p>Set up this phone once. Paste your phone setup code, then choose a password you will remember.</p><div class="box"><label for="skey">Phone setup code</label><textarea id="skey" placeholder="NPKEY1...." autocomplete="off" spellcheck="false" style="min-height:70px"></textarea><label for="sp1">New password (at least 8 characters)</label><input id="sp1" type="password" autocomplete="new-password"><label for="sp2">Type the password again</label><input id="sp2" type="password" autocomplete="new-password"><button id="sgo" style="width:100%">Save and unlock</button></div><p style="font-size:13px">The setup code stays on this phone only, locked with your password. Get the code from your private Code Maker: Copy phone setup code.</p></div>
+<h1>NetPlay Pro Code Maker</h1>
+<div id="setup" hidden><p>Set up this device once. After that, you only type your password.</p><div class="box">
+<label for="sfile"><b>1. Choose your old Code Maker file</b> (the one you used before, with your key inside)</label><input id="sfile" type="file" accept=".html,.htm,.txt,.json,text/html,text/plain">
+<p id="sok" role="status" style="color:var(--ok);font-weight:700;margin:8px 0 0"></p>
+<details style="margin-top:8px"><summary style="font-size:14px;color:var(--mute);cursor:pointer">Or paste a setup code instead</summary><textarea id="skey" aria-label="Setup code" placeholder="NPKEY1...." autocomplete="off" spellcheck="false" style="min-height:70px;margin-top:8px"></textarea></details>
+<label for="sp1"><b>2. New password</b> (at least 8 characters)</label><input id="sp1" type="password" autocomplete="new-password">
+<label for="sp2">Type the password again</label><input id="sp2" type="password" autocomplete="new-password">
+<button id="sgo" style="width:100%">Save and unlock</button></div><p style="font-size:13px">The file is read on this device only. Nothing is uploaded. Your key is saved here, locked with your password.</p></div>
 <div id="unlock" hidden><p>Enter your password to make Pro codes.</p><div class="box"><label for="up">Password</label><input id="up" type="password" autocomplete="current-password"><button id="ugo" style="width:100%">Unlock</button></div><p style="font-size:13px">Forgot your password? <button class="g" id="ureset" style="margin:6px 0 0;padding:6px 10px;font-size:13px">Remove the key from this phone</button><br>Your list of codes stays. Then set up again with your setup code.</p></div>
 <p id="lmsg" role="alert"></p>
 </section>
@@ -47,7 +53,7 @@ li button{margin:8px 6px 0 0;padding:6px 10px;font-size:13px}
 <div class="top"><h1>NetPlay Pro Code Maker</h1><button class="g" id="lockb">Lock</button></div>
 <div class="warn"><b>For the owner only.</b> Your signing key is saved on this phone, locked with your password. Lock the app when you hand your phone to someone, and keep backups of your list of codes (use <b>Backup</b> below).</div>
 
-<p style="margin:0 0 10px;font-size:13px;color:var(--mute)">Code Maker version 2<span id="appv"></span></p>
+<p style="margin:0 0 10px;font-size:13px;color:var(--mute)">Version 3<span id="appv"></span></p>
 <div class="sum"><div><b id="s1">0</b>codes made</div><div><b id="s2">0</b>active now</div><div><b id="s3">0</b>AED recorded</div></div>
 
 <h2>1. Buyer details</h2>
@@ -82,6 +88,11 @@ li button{margin:8px 6px 0 0;padding:6px 10px;font-size:13px}
 <div class="row"><button class="g" id="cl">Copy list (readable)</button><button class="g" id="bk">Backup (copy)</button><button class="g" id="rs">Restore from backup</button></div>
 <div id="rw" style="display:none"><label for="rt">Paste your backup here, then press Restore again</label><textarea id="rt"></textarea></div>
 <ul id="log"></ul>
+
+<h2>Use on another phone or computer</h2>
+<p><small>Type your password to copy your setup code, then paste it on the other device. Anyone with this code can make Pro codes, so never send it to anyone.</small></p>
+<input id="kp" type="password" autocomplete="off" placeholder="Your password" aria-label="Your password"><button class="g" id="kc">Copy setup code</button>
+<p id="kmsg" role="status" style="font-size:14px;min-height:20px"></p>
 </div>
 
 <script>
@@ -199,18 +210,30 @@ async function keyWorks(j){try{var k=await crypto.subtle.importKey("jwk",j,{name
  var sg=await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},k,data);var v=await crypto.subtle.importKey("jwk",PUB,{name:"ECDSA",namedCurve:"P-256"},false,["verify"]);
  return await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},v,sg,data)}catch(e){return false}}
 function showLock(){PRIV=null;$("app").hidden=true;$("lock").hidden=false;var has=!!localStorage.getItem(LK);$("setup").hidden=has;$("unlock").hidden=!has;lmsg("");
- setTimeout(function(){var f=$(has?"up":"skey");if(f)f.focus()},50)}
-function openApp(j){PRIV=j;$("lock").hidden=true;$("app").hidden=false;$("up").value="";$("sp1").value="";$("sp2").value="";$("skey").value="";draw();rvShow()}
+ setTimeout(function(){var f=$(has?"up":"sfile");if(f)f.focus()},50)}
+function openApp(j){PRIV=j;$("lock").hidden=true;$("app").hidden=false;$("up").value="";$("sp1").value="";$("sp2").value="";$("skey").value="";$("sfile").value="";$("sok").textContent="";FKEY=null;$("kp").value="";$("kmsg").textContent="";draw();rvShow()}
+/* Finds the key inside the old private Code Maker file. The text is only searched, never run, and the key must match NetPlay's own public key. */
+async function keyFromText(t){var c=[],m,re=/NPKEY1\.[A-Za-z0-9_-]{40,}/g;while((m=re.exec(t))&&c.length<20){var a=parseSetup(m[0]);if(a)c.push(a)}
+ re=/["']?\bd["']?\s*:\s*["']([A-Za-z0-9_-]{43})["']/g;while((m=re.exec(t))&&c.length<40)c.push({kty:"EC",crv:"P-256",x:PUB.x,y:PUB.y,d:m[1]});
+ for(var i=0;i<c.length;i++)if(await keyWorks(c[i]))return{kty:"EC",crv:"P-256",x:PUB.x,y:PUB.y,d:c[i].d};return null}
+function setupText(j){return"NPKEY1."+b64(new TextEncoder().encode(JSON.stringify({kty:"EC",crv:"P-256",x:j.x,y:j.y,d:j.d})))}
+var FKEY=null;
+$("sfile").onchange=async function(){FKEY=null;$("sok").textContent="";lmsg("");var f=this.files&&this.files[0];if(!f)return;
+ if(f.size>2e7){lmsg("That file is too big. Choose your old Code Maker file.");return}
+ var t="";try{t=await f.text()}catch(e){lmsg("Could not read that file. Try again.");return}
+ FKEY=await keyFromText(t);if(FKEY){$("sok").textContent="\u2713 Key found. Now choose a password.";$("sp1").focus()}else lmsg("There is no NetPlay key in that file. Try another file in your folder.")};
+$("kc").onclick=async function(){var k=$("kmsg");try{var r=JSON.parse(localStorage.getItem(LK)),key=await kdf($("kp").value,unb(r.s)),pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb(r.i)},key,unb(r.c));
+ $("kp").value="";await copy(setupText(JSON.parse(new TextDecoder().decode(pt))),"Setup code copied.");k.textContent=$("msg").textContent+" Paste it on your other device."}catch(e){k.textContent="Wrong password. Try again."}};
 $("sgo").onclick=async function(){
  if(!(window.crypto&&crypto.subtle)){lmsg("Open this page from its https link.");return}
- var j=parseSetup($("skey").value);if(!j){lmsg("That setup code is not right. Copy it again from your private Code Maker.");return}
+ var j=$("skey").value.trim()?parseSetup($("skey").value):FKEY;if(!j){lmsg($("skey").value.trim()?"That setup code is not right. Copy it again.":"First choose your old Code Maker file.");return}
  if(!(await keyWorks(j))){lmsg("That setup code does not match NetPlay. Copy it again.");return}
  var p1=$("sp1").value,p2=$("sp2").value;if(p1.length<8){lmsg("Choose a password with at least 8 characters.");return}if(p1!==p2){lmsg("The two passwords are different.");return}
  var salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),k=await kdf(p1,salt);
  var ct=await crypto.subtle.encrypt({name:"AES-GCM",iv:iv},k,new TextEncoder().encode(JSON.stringify(j)));
  localStorage.setItem(LK,JSON.stringify({v:1,s:b64(salt),i:b64(iv),c:b64(ct)}));
  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
- openApp(j);msg("This phone is set up. Next time, just enter your password.")};
+ openApp(j);msg("This device is set up. Next time, just enter your password.")};
 $("ugo").onclick=async function(){
  var r;try{r=JSON.parse(localStorage.getItem(LK)||"null")}catch(e){r=null}if(!r){showLock();return}
  var pw=$("up").value;if(!pw){lmsg("Enter your password.");return}
@@ -220,7 +243,7 @@ $("up").onkeydown=function(e){if(e.key==="Enter")$("ugo").click()};
 $("sp2").onkeydown=function(e){if(e.key==="Enter")$("sgo").click()};
 $("lockb").onclick=function(){showLock()};
 $("ureset").onclick=function(){if(this.dataset.arm!=="1"){this.dataset.arm="1";this.textContent="Press again to remove the key";return}
- localStorage.removeItem(LK);this.dataset.arm="";this.textContent="Remove the key from this phone";showLock();lmsg("Key removed. Set up again with your phone setup code.")};
+ localStorage.removeItem(LK);this.dataset.arm="";this.textContent="Remove the key from this phone";showLock();lmsg("Key removed. Set up again with your old Code Maker file or a setup code.")};
 fetch("../version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.v)$("appv").textContent=" \u2022 Buyers now get NetPlay version "+j.v}).catch(function(){});
 var HID=0;document.addEventListener("visibilitychange",function(){if(document.hidden)HID=Date.now();else if(PRIV&&HID&&Date.now()-HID>5*60000)showLock()});
 if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(function(){});
