@@ -427,7 +427,7 @@ function armed(k,btn,lab){
   return false;
 }
 function endHtml(){
-  if(S.ended)return'<button class="btn" style="width:100%;margin-top:12px" data-act="reopen">Reopen game (starts blank)</button><p class="hint">Clears players, rankings, waiting list, payments, transaction history and recent games from the screen. '+(PRO?'The game is kept in Past games, where you can still record late payments.':'They are kept in the PDF exports.')+'</p>';
+  if(S.ended)return'<button class="btn" style="width:100%;margin-top:12px" data-act="reopen">Reopen game (starts blank)</button><p class="hint">Clears players, rankings, waiting list, costs, payments, transaction history and recent games from the screen. '+(PRO?'The game is kept in Past games, where you can still record late payments.':'They are kept in the PDF exports.')+'</p>';
   var over=S.te&&timeOver(),need=pdfNeed(),pc="";
   if(PRO&&S.pl.length){pc='<div class="pdfchk"><b>Before ending, export both PDFs</b>'+[["p","ppdfp","PDF - Player copy"],["q","ppdfq","PDF - QM copy"]].map(function(x){var ok=need.indexOf(x[0])<0;return'<div class="pdfrow"><span class="'+(ok?"ok":"no")+'">'+(ok?"\u2713 Done":"Not yet")+'</span><button class="ghost" data-act="'+x[1]+'">'+ic("down")+x[2]+'</button></div>'}).join("")+(canEdit()?'':'<p class="hint" style="margin:6px 0 0">Unlock payments with your PIN in Costs &amp; payments to export.</p>')+'<p class="hint" id="pxmsg2" style="margin:6px 0 0">If you record a payment after exporting, export again.</p></div>'}
   return pc+'<button class="'+(over?"win":"ghost")+'" style="width:100%;margin-top:12px'+(need.length?';opacity:.55':'')+'" data-act="end"'+(need.length?' aria-describedby="pxmsg2"':'')+'>'+(ARM.k==="end"?"Tap again to end the game":(over?"Time is over: ":"")+"End game")+'</button>'+(S.endmsg?'<p class="hint" style="color:var(--danger)">'+esc(S.endmsg)+'</p>':'');
@@ -836,7 +836,7 @@ function buyLink(plan,price){var id=devId(),sub="NetPlay Queue Pro - "+plan,body
 var PROX=null;
 function dayDiff(a,b){return Math.round((new Date(b+"T00:00").getTime()-new Date(a+"T00:00").getTime())/864e5)}
 /* APPV counts every update (phones compare it with version.json). APPN is the version name people see. */
-var APPN="V 1.0C",APPV=212,UPDV=0,UPDT=0,UPDH=false,UPDB=false,UPDW=false,UPDL=0;
+var APPN="V 1.0D",APPV=213,UPDV=0,UPDT=0,UPDH=false,UPDB=false,UPDW=false,UPDL=0;
 async function updFetch(){ UPDT=Date.now();if(!/^https?:$/.test(location.protocol)||typeof fetch!=="function")return;
   try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){try{r.update()}catch(e){}})}).catch(function(){});
     var r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;var j=await r.json(),v=+(j&&j.v);if(!isFinite(v)||v<=APPV)return;if(v===UPDV){if(UPDH&&Date.now()-UPDL>6e5){UPDH=false;render()}return}UPDV=v;UPDH=false;render()}catch(e){}}
@@ -1552,13 +1552,15 @@ function pastAct(act,v,t){
 function resetSession(){if(!pastKeep()){toast("The last game was not cleared, because this device is out of storage. Save a backup, then delete old games in Past games.");return false}recordSession();
     S.led=S.led||[];S.led.forEach(function(x){x.arc=1});S.ha=(S.ha||[]).concat(S.h||[]);S.h=[];S.pc={};S.oc={};S.hall=false;S.ga=(S.ga||[]).concat(S.g||[]);S.g=[];S.auda=(S.auda||[]).concat(S.aud||[]);S.aud=[];
     S.ended=false;S.endmsg="";S.pdfx=null;S.pl=[];S.q=[];S.pay={};S.pp=null;S.ptok=null;S.rv=null;S.pf="all";S.ps="";S.pmsg="";S.gd=today();S.ts="";S.te="";
+    /* Costs belong to the game that ended: its own copy in Past games keeps them. Currency and split type stay. */
+    S.cf=Object.assign({},S.cf,{ch:"",sh:"",fx:""});
     S.courts.forEach(function(cc){cc.run=null;cc.keep=[];cc.s=0;cc.sel=["","","",""];cc.last=null;cc.msg=""});S.nx=[nxNew()];S.tn=tnNew();return true}
 function autoDayReset(){
   if(!S.gd||S.gd>=today()||S.courts.some(function(c){return c.run}))return;
   try{if(typeof tnLive==="function"&&tnLive())return}catch(e){}
   if(!S.ended&&S.lat&&Date.now()-S.lat<216e5)return;
   if(!(S.pl.length||(S.h||[]).length||(S.led||[]).some(function(x){return !x.arc})||(S.g||[]).length))return;
-  var hd=PRO&&S.pl.length;if(!resetSession())return;save();render();toast(hd?"A new day has started. The last game is in Past games, where you can still record late payments.":"A new day has started. Last session was saved to your records, and the players and payments were cleared.")}
+  var hd=PRO&&S.pl.length;if(!resetSession())return;save();render();toast(hd?"A new day has started. The last game is in Past games, where you can still record late payments.":"A new day has started. Last session was saved to your records, and the players, costs and payments were cleared.")}
 document.addEventListener("visibilitychange",function(){if(!document.hidden)autoDayReset()});
 window.addEventListener("focus",function(){autoDayReset()});
 function go(c){if(S.ended){c.msg="The game has ended. Reopen it from the Menu to continue.";return}
