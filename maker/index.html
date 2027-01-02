@@ -36,6 +36,7 @@ li button{margin:8px 6px 0 0;padding:6px 10px;font-size:13px}
 .pick{display:block;text-align:center;font-weight:700;font-size:17px;color:#fff;background:var(--acc);border-radius:10px;padding:14px;margin:14px 0 0;cursor:pointer}.vh{position:absolute;opacity:0;width:1px;height:1px;padding:0;border:0}.vh:focus-visible+*,.pick:has(+.vh:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
 .pick.g2{background:transparent;color:var(--ink);border:1.5px solid var(--line);font-size:14px;padding:9px}[hidden]{display:none!important}
 .old label[for=lu],.old #lu{display:none}
+.box2{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 10px;background:var(--surface)}.box2 summary{font-weight:700;cursor:pointer}.box2 ul{margin:8px 0 0}
 #lmsg{min-height:20px;color:var(--bad);font-size:14px;margin:8px 0 0}#app[hidden]{display:none}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px}.top button{margin:0;padding:8px 12px;font-size:14px}
 </style></head><body><main>
@@ -65,8 +66,14 @@ li button{margin:8px 6px 0 0;padding:6px 10px;font-size:13px}
 <div class="top"><h1>NetPlay Pro Code Maker</h1><button class="g" id="lockb">Lock</button></div>
 <div class="warn"><b>For the owner only.</b> Never share your username and password. Press <b>Lock</b> before you hand your phone to someone.</div>
 
-<p style="margin:0 0 10px;font-size:13px;color:var(--mute)">V 1.0A<span id="appv"></span><br><span id="syncs" role="status"></span></p>
+<p style="margin:0 0 10px;font-size:13px;color:var(--mute)">V 1.0C<span id="appv"></span><br><span id="syncs" role="status"></span></p>
 <div class="sum"><div><b id="s1">0</b>codes made</div><div><b id="s2">0</b>active now</div><div><b id="s3">0</b>AED recorded</div></div>
+
+<details class="box2" id="dend" open><summary>Ending soon (<span id="endn">0</span>)</summary><ul id="endl"></ul></details>
+<details class="box2"><summary>Sales per month</summary><ul id="sal"></ul></details>
+<details class="box2"><summary>Send trial message</summary><p style="margin:8px 0 0;font-size:14px">Sends the NetPlay link, your prices and how to find the Device ID.</p>
+<label for="tp">Mobile number (optional)</label><input id="tp" type="tel" inputmode="tel" placeholder="Empty: choose the chat in WhatsApp" autocomplete="off">
+<div class="row"><button class="g" id="tw">Open WhatsApp</button><button class="g" id="tc">Copy message</button></div></details>
 
 <h2>1. Buyer details</h2>
 <label for="n">Buyer name (shown inside the app)</label><input id="n" placeholder="e.g. Ricky - Dubai Smashers" autocomplete="off">
@@ -144,7 +151,24 @@ function mailBody(code,name,x,ids){return "Hello "+name+",\n\nThank you for buyi
 function waBody(code,name,x,ids){return "Hello "+name+", thank you for buying NetPlay Queue Pro ("+expl(x)+").\n\n*How to activate*\n"+steps()+"\n\n"+inst()+"\n\n"+locked(ids)+"\n\n*Your Pro code:*\n"+code}
 function waNum(t){var d=(t||"").replace(/\D/g,"");if(d.indexOf("00")===0)d=d.slice(2);if(/^05\d{8}$/.test(d))d="971"+d.slice(1);return d.length>=10&&d.charAt(0)!=="0"?d:""}
 function summary(){var a=load(),act=0,sum=0;a.forEach(function(c){var d=days(c);if((d===null||d>=0)&&!isRv(c))act++;sum+=+c.amt||0});$("s1").textContent=a.length;$("s2").textContent=act;$("s3").textContent=sum}
-function draw(){
+/* Prices come from the plan list in step 2, so they are written in one place only. */
+function prices(){return Array.prototype.filter.call($("len").options,function(o){return/AED/.test(o.textContent)}).map(function(o){return"- "+o.textContent.replace(/\s*\((.*)\)/,": $1")}).join("\n")}
+/* Calendar days from today to the last valid day: 0 = ends today. */
+function cdays(c){if(!c.x)return null;return Math.round((Date.parse(c.x+"T00:00:00Z")-Date.parse(ymd(new Date())+"T00:00:00Z"))/864e5)}
+/* Codes that end in the next 7 days or ended in the last 7, unless the buyer already has a longer one. */
+function ending(){var a=load();return a.filter(function(c){var d=cdays(c);if(d===null||d>7||d<-7||isRv(c))return false;
+  return!a.some(function(z){if(z===c||isRv(z)||!(z.d||[]).some(function(i){return(c.d||[]).indexOf(i)>=0}))return false;var q=cdays(z);return q===null||q>d})}).sort(function(x,y){return cdays(x)-cdays(y)})}
+function dtxt(d){return d<0?"ended "+(-d)+" day"+(d===-1?"":"s")+" ago":d===0?"ends today":d===1?"ends tomorrow":"ends in "+d+" days"}
+function renewBody(c){var d=cdays(c);return"Hello "+c.n+", your NetPlay Queue Pro "+(d<0?"ended on ":"ends on ")+c.x+".\n\nTo keep Pro, choose a plan:\n"+prices()+"\n\nReply to this message and I will send your new code. Your players and payments stay on your phone.\n\nThank you!"}
+function trialBody(){return"Hello! This is NetPlay Queue, an app for your badminton games: queue, courts, scores, payments and a live page for players.\n\n*Try it free*\nOpen this link in Google Chrome (iPhone: Safari):\n"+APP_URL+"\n\nEverything in Pro is free to try for 3 uses.\n\n*Pro prices*\n"+prices()+"\n\n*To get Pro*\n1. In the app, tap More, then open Pro & features.\n2. Copy your Device ID and send it to me.\n3. I will send you your Pro code.\n\nThank you!"}
+function waOpen(ph,t){window.open("https://wa.me/"+waNum(ph)+"?text="+encodeURIComponent(t),"_blank","noopener")}
+function extras(){var e=ending(),u=$("endl");u.innerHTML="";$("endn").textContent=e.length;
+ if(!e.length)u.innerHTML="<li><small>No codes end in the next 7 days.</small></li>";
+ e.forEach(function(c){var li=document.createElement("li"),b=document.createElement("button"),b2=document.createElement("button"),sm=document.createElement("small");li.appendChild(document.createTextNode(c.n));sm.textContent=dtxt(cdays(c))+(c.ph?" - "+c.ph:"");li.appendChild(sm);
+  b.className=b2.className="g";b.textContent="WhatsApp to renew";b.onclick=function(){waOpen(c.ph,renewBody(c))};b2.textContent="Copy message";b2.onclick=function(){copy(renewBody(c),"Message copied. Paste it into the chat with the buyer.")};li.appendChild(b);li.appendChild(b2);u.appendChild(li)});
+ var m={},M=["January","February","March","April","May","June","July","August","September","October","November","December"],v=$("sal");load().forEach(function(c){var k=String(c.t||"").slice(0,7);if(!/^\d{4}-\d\d$/.test(k))return;var o=m[k]||(m[k]={n:0,a:0});o.n++;o.a+=+c.amt||0});v.innerHTML="";
+ Object.keys(m).sort().reverse().forEach(function(k){var li=document.createElement("li");li.textContent=M[+k.slice(5)-1]+" "+k.slice(0,4)+": "+m[k].n+" code"+(m[k].n===1?"":"s")+", "+Math.round(m[k].a*100)/100+" AED";v.appendChild(li)});if(!v.children.length)v.innerHTML="<li><small>No sales yet.</small></li>"}
+function draw(){extras();
  var all=load(),q=($("q").value||"").toUpperCase().replace(/[^A-Z0-9@. ]/g,"").trim(),u=$("log");u.innerHTML="";summary();
  var a=all.filter(function(c){if(!q)return true;var h=((c.n||"")+" "+(c.em||"")+" "+(c.ph||"")+" "+(c.d||[]).join(" ")).toUpperCase().replace(/[^A-Z0-9@. ]/g,"");return h.indexOf(q)>=0});
  if(!a.length){u.innerHTML="<li><small>"+(all.length?"No match.":"Nothing yet.")+"</small></li>";return}
@@ -205,6 +229,8 @@ $("ck").onclick=async function(){var c=$("out").value;if(!c){msg("Create or past
 function cur(){var c=$("out").value.trim();if(!c){msg("Create a code first, or press Show code on a list item.");return null}
  var e=load().filter(function(z){return z.code===c})[0]||last;if(!e){var p=c.split(".");try{var d=JSON.parse(new TextDecoder().decode(unb(p[1])));e={n:d.n,x:d.x,d:d.d||[],code:c}}catch(er){msg("Not a valid code.");return null}}return e}
 $("cw").onclick=function(){var e=cur();if(!e)return;copy(waBody(e.code,e.n,e.x,e.d),"WhatsApp message copied. Paste it into the chat with the buyer.")};
+$("tw").onclick=function(){waOpen($("tp").value,trialBody())};
+$("tc").onclick=function(){copy(trialBody(),"Message copied. Paste it into the chat.")};
 $("ow").onclick=function(){var e=cur();if(!e)return;window.open("https://wa.me/"+waNum(e.ph)+"?text="+encodeURIComponent(waBody(e.code,e.n,e.x,e.d)),"_blank","noopener")};
 $("ce").onclick=function(){var e=cur();if(!e)return;copy("Subject: Your NetPlay Queue Pro code\n\n"+mailBody(e.code,e.n,e.x,e.d),"Email message copied. Paste it into your email.")};
 $("oe").onclick=function(){var e=cur();if(!e)return;location.href="mailto:"+encodeURIComponent(e.em||"")+"?subject="+encodeURIComponent("Your NetPlay Queue Pro code")+"&body="+encodeURIComponent(mailBody(e.code,e.n,e.x,e.d))};
@@ -262,7 +288,7 @@ async function keyWorks(j){try{var k=await crypto.subtle.importKey("jwk",j,{name
  return await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},v,sg,data)}catch(e){return false}}
 function rec(){try{return JSON.parse(localStorage.getItem(LK)||"null")}catch(e){return null}}
 function view(n){$("login").hidden=n!=="login";$("setup").hidden=n!=="setup";lmsg("")}
-function wipe(){FKEY=null;["lp","sfile","slist","su","sp1","sp2","cu","c1","c2"].forEach(function(i){$(i).value=""});$("sok").textContent="";$("kmsg").textContent="";$("snew").hidden=true;$("spick").className="pick"}
+function wipe(){FKEY=null;["lp","sfile","slist","su","sp1","sp2","cu","c1","c2","tp"].forEach(function(i){$(i).value=""});$("sok").textContent="";$("kmsg").textContent="";$("snew").hidden=true;$("spick").className="pick"}
 function showLock(){PRIV=null;SES=null;clearTimeout(SYT);$("app").hidden=true;$("lock").hidden=false;wipe();var r=rec();$("lu").value=r&&r.u||"";$("lout").hidden=!r;$("tonew").hidden=!!r;
  $("lu").parentNode.classList.toggle("old",!!(r&&!r.u));view("login");setTimeout(function(){var f=$(r?"lp":"lu");if(f)f.focus()},50)}
 function openApp(k,x){PRIV=k;SES=x||null;$("lock").hidden=true;$("app").hidden=false;wipe();$("cu").value=x?x.u:"";
