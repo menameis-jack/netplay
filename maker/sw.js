@@ -1,4 +1,4 @@
-const VERSION = "np-maker-9";
+const VERSION = "np-maker-10";
 const CORE = ["./", "index.html", "manifest.webmanifest", "codes-180.png", "codes-192.png", "codes-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("np-maker-") && k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

@@ -66,7 +66,7 @@ li button{margin:8px 6px 0 0;padding:6px 10px;font-size:13px}
 <div class="top"><h1>NetPlay Pro Code Maker</h1><button class="g" id="lockb">Lock</button></div>
 <div class="warn"><b>For the owner only.</b> Never share your username and password. Press <b>Lock</b> before you hand your phone to someone.</div>
 
-<p style="margin:0 0 10px;font-size:13px;color:var(--mute)">V 1.0C<span id="appv"></span><br><span id="syncs" role="status"></span></p>
+<p style="margin:0 0 10px;font-size:13px;color:var(--mute)">V 1.0E<span id="appv"></span><br><span id="syncs" role="status"></span></p>
 <div class="sum"><div><b id="s1">0</b>codes made</div><div><b id="s2">0</b>active now</div><div><b id="s3">0</b>AED recorded</div></div>
 
 <details class="box2" id="dend" open><summary>Ending soon (<span id="endn">0</span>)</summary><ul id="endl"></ul></details>
@@ -160,7 +160,7 @@ function ending(){var a=load();return a.filter(function(c){var d=cdays(c);if(d==
   return!a.some(function(z){if(z===c||isRv(z)||!(z.d||[]).some(function(i){return(c.d||[]).indexOf(i)>=0}))return false;var q=cdays(z);return q===null||q>d})}).sort(function(x,y){return cdays(x)-cdays(y)})}
 function dtxt(d){return d<0?"ended "+(-d)+" day"+(d===-1?"":"s")+" ago":d===0?"ends today":d===1?"ends tomorrow":"ends in "+d+" days"}
 function renewBody(c){var d=cdays(c);return"Hello "+c.n+", your NetPlay Queue Pro "+(d<0?"ended on ":"ends on ")+c.x+".\n\nTo keep Pro, choose a plan:\n"+prices()+"\n\nReply to this message and I will send your new code. Your players and payments stay on your phone.\n\nThank you!"}
-function trialBody(){return"Hello! This is NetPlay Queue, an app for your badminton games: queue, courts, scores, payments and a live page for players.\n\n*Try it free*\nOpen this link in Google Chrome (iPhone: Safari):\n"+APP_URL+"\n\nEverything in Pro is free to try for 3 uses.\n\n*Pro prices*\n"+prices()+"\n\n*To get Pro*\n1. In the app, tap More, then open Pro & features.\n2. Copy your Device ID and send it to me.\n3. I will send you your Pro code.\n\nThank you!"}
+function trialBody(){return"Hello! This is NetPlay Queue, an app for your badminton games: queue, courts, scores, payments and a live page for players.\n\n*Try it free*\nOpen this link in Google Chrome (iPhone: Safari):\n"+APP_URL+"\n\nEverything in Pro is free to try for 3 uses.\n\n*Pro prices*\n"+prices()+"\n\n*To get Pro*\n1. In the app, tap More, then open Pro & features.\n2. Tap 1 year or Lifetime. WhatsApp opens with your Device ID already written. Press send.\n3. After payment I will send you your Pro code.\n\nThank you!"}
 function waOpen(ph,t){window.open("https://wa.me/"+waNum(ph)+"?text="+encodeURIComponent(t),"_blank","noopener")}
 function extras(){var e=ending(),u=$("endl");u.innerHTML="";$("endn").textContent=e.length;
  if(!e.length)u.innerHTML="<li><small>No codes end in the next 7 days.</small></li>";
